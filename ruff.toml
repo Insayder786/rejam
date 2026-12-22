@@ -1,0 +1,6 @@
+line-length = 140
+target-version = "py39"
+
+[lint]
+select = ["E9", "F", "B", "W"]
+ignore = ["B905"]  # zip(strict=) Python 3.9 da yo'q
