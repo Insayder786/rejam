@@ -28,7 +28,9 @@ BRANDS = (('Instagram', '📸', 'pink', 12, 9), ('YouTube', '▶️', 'red', 4, 
 IDEAS = ((0, 'Kuniga 10 daqiqada til o‘rganish', '3 ta oddiy qoida va o‘z tajribam', 0, 'shot', 'https://docs.google.com/document/d/namuna'),
          (1, 'Bir oy telefonsiz: nima o‘zgardi?', 'Boshida raqam bilan ilgak: kuniga 5 soat', 2, 'script', None),
          (0, 'Ertalabki tartibim', '', None, 'script', None), (2, 'Mehmon: yosh tadbirkor', '5 ta savol tayyorlash', None, 'script', None),
-         (3, 'Yangi kolleksiya sharhi', 'Oldin va keyin formatida', 1, 'shot', None))
+         (3, 'Yangi kolleksiya sharhi', 'Oldin va keyin formatida', 1, 'shot', None),
+         (0, 'Telefonda suratga olishning 5 siri', '', -1, 'script', None), (0, 'Kitobdan 3 ta fikr', '', None, 'script', None),
+         (2, 'Birinchi ishim haqida', 'Xatolar va saboqlar', None, 'script', None), (3, 'Mijoz savollari', '', 0, 'script', None))
 
 
 def on(day):

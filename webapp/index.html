@@ -304,6 +304,21 @@
   .stage .t small.late { color: var(--danger); font-weight: 600; }
   .citem { display: flex; align-items: flex-start; gap: 12px; padding: 12px 6px 12px 14px; position: relative; }
   .citem + .citem::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; border-top: 1px solid var(--line); }
+  .grp { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; text-align: left; position: relative; }
+  .grp:active { background: color-mix(in srgb, var(--hint) 10%, transparent); }
+  .grpbox + .grpbox { border-top: 1px solid var(--line); }
+  .grp .em { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; background: color-mix(in srgb, var(--c1) 16%, transparent); }
+  .grp .t { flex: 1; min-width: 0; font-weight: 600; }
+  .grp .t small { display: block; font-weight: 400; font-size: 13px; color: var(--hint); }
+  .grp .t small.late { color: var(--danger); font-weight: 600; }
+  .grp .n { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .grp .go { width: 9px; height: 9px; margin: 0 4px 0 2px; border: solid var(--hint); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }
+  .grp[aria-expanded="true"] .go { transform: rotate(45deg) translate(-2px, -2px); }
+  .grp.zero .n, .grp.zero .t { color: var(--hint); font-weight: 500; }
+  .grpbox.on { background: color-mix(in srgb, var(--c1) 5%, transparent); }
+  .grpbox .citem { padding-left: 20px; border-top: 1px solid var(--line); }
+  .grpbox .citem + .citem::before { display: none; }
+  .grpadd { display: block; width: 100%; min-height: 48px; padding: 0 20px; text-align: left; color: var(--accent); font-size: 15px; font-weight: 600; border-top: 1px solid var(--line); }
   .citem .em { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; background: color-mix(in srgb, var(--c1) 16%, transparent); }
   .citem.moving { opacity: .35; transform: translateX(28px); transition: opacity .3s, transform .3s; }
   .step { display: inline-flex; align-items: center; min-height: 40px; margin: 10px 0 2px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600;
@@ -594,7 +609,7 @@ function renderSearch(app) {
     const ideas = words.length && plan ? plan.items.filter(i => words.every(w => plainText(i.title + ' ' + i.note).includes(w))) : [];
     if (!words.length) box.append(h('div', { class: 'empty' }, 'Ochiq ishlar, arxiv va kontentdan qidiradi.'));
     else if (!found.length && !ideas.length) box.append(h('div', { class: 'empty' }, '«' + searchText.trim() + '» bo‘yicha hech narsa topilmadi.'));
-    if (ideas.length) box.append(h('h2', null, 'Kontent · ' + ideas.length), h('div', { class: 'card' }, ideas.slice(0, 50).map(i => contentRow(i))));
+    if (ideas.length) box.append(h('h2', null, 'Kontent · ' + ideas.length), h('div', { class: 'card' }, ideas.slice(0, 50).map(i => contentRow(i, true))));
     if (open.length) box.append(h('h2', null, 'Ochiq · ' + open.length), listCard(open, true));
     if (done.length) box.append(h('h2', null, 'Bajarilgan · ' + done.length), listCard(done.slice(0, 100), true));
   };
@@ -731,7 +746,7 @@ const NO_ITEMS = { script: 'Ssenariy yo‘q. Miyangizga kelgan mavzuni shu zahot
   shot: 'Syomkasi tayyor kontent yo‘q. Ssenariyni suratga olgach «🎥 Syomka bo‘ldi» ni bosing — shu yerga o‘tadi.',
   posted: 'Hali kontent chiqmagan. Birinchisi chiqqach, aylana to‘la boshlaydi!' };
 const LINK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.4 6"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.2-1.3"/></svg>';
-let plan = null, planBrand = null, planTab = 'script', stageTab = 'script', fresh = null;
+let plan = null, planBrand = null, planTab = 'script', stageTab = 'script', openGroup, fresh = null;  // openGroup: ochiq brend; undefined — hali tanlanmagan.
 const brandOf = id => plan && plan.brands.find(b => b.id === id);
 const waiting = () => plan.items.filter(i => i.status !== 'posted');
 
@@ -766,7 +781,7 @@ function stories(pick) {
 }
 
 function openPlan(brand) {
-  planBrand = brand || null;
+  planBrand = brand || null; openGroup = undefined;
   const mine = waiting().filter(i => !planBrand || i.brand === planBrand);
   planTab = mine.some(i => i.status === 'shot') && !mine.some(i => i.status === 'script') ? 'shot' : 'script';
   go('content');
@@ -781,7 +796,7 @@ function planCard() {
   if (!plan.brands.length) return h('div', { class: 'ct' }, h('div', { class: 'ct-head' }, h('b', null, '🎬 Kontent reja')), planStart());
   const tile = (key, hint) => {
     const items = plan.items.filter(i => i.status === key), late = items.filter(i => i.day && i.day < today).length, now = items.filter(i => i.day === today).length;
-    return h('button', { type: 'button', class: 'stage', on: { click: () => { stageTab = key; go('stage'); } } },
+    return h('button', { type: 'button', class: 'stage', on: { click: () => { stageTab = key; openGroup = undefined; go('stage'); } } },
       h('span', { class: 'n' }, String(items.length)),
       h('span', { class: 't' }, STAGES[key].join(' '), h('small', { class: late ? 'late' : '' }, late ? late + ' tasi kechikdi' : now ? now + ' tasi bugunga' : hint)));
   };
@@ -799,7 +814,30 @@ function renderStage(app) {
   const of = key => plan.items.filter(i => i.status === key), items = of(stageTab);
   append(app, h('div', { class: 'seg3 two', role: 'group', 'aria-label': 'Bosqich' }, Object.keys(NEXT_STAGE).map(key =>
       h('button', { type: 'button', class: stageTab === key ? 'on' : '', 'aria-pressed': String(stageTab === key), on: { click: () => { stageTab = key; render(); } } }, STAGES[key].join(' ') + ' ' + of(key).length))),
-    h('div', { class: 'card' }, items.length ? items.map(i => contentRow(i, true)) : h('div', { class: 'empty' }, NO_ITEMS[stageTab])));
+    items.length ? brandGroups(items) : h('div', { class: 'card' }, h('div', { class: 'empty' }, NO_ITEMS[stageTab])));
+}
+
+// Mavzular aralashib ketmasin: avval brendlar soni bilan, bosilsa — faqat o'shaning mavzulari. Bir vaqtda bittasi ochiq.
+const shownGroup = items => {
+  const ids = [...new Set(items.map(i => i.brand))];
+  return openGroup === undefined ? (ids.length === 1 ? ids[0] : null) : openGroup;
+};
+function brandGroups(items) {
+  const open = shownGroup(items);
+  return h('div', { class: 'card groups' }, plan.brands.map(b => {
+    const mine = items.filter(i => i.brand === b.id), on = open === b.id;
+    const late = mine.filter(i => i.day && i.day < today).length, now = mine.filter(i => i.day === today).length;
+    const hint = late ? late + ' tasi kechikdi' : now ? now + ' tasi bugunga' : mine.length ? null : 'mavzu yo‘q';
+    return h('div', { class: 'grpbox' + (on ? ' on' : ''), style: tint(b) },
+      h('button', { type: 'button', class: 'grp' + (mine.length ? '' : ' zero'), id: 'grp-' + b.id, 'aria-expanded': String(on), on: { click: () => {
+        haptic(); openGroup = on ? null : b.id; render();
+        const head = document.getElementById('grp-' + b.id); if (head) { head.focus({ preventScroll: true }); if (head.getBoundingClientRect().top < 0) head.scrollIntoView(); }
+      } } },
+        h('span', { class: 'em', 'aria-hidden': 'true' }, b.emoji), h('span', { class: 't' }, b.name, hint && h('small', { class: late ? 'late' : '' }, hint)),
+        h('span', { class: 'n' }, String(mine.length)), h('span', { class: 'go', 'aria-hidden': 'true' })),
+      on && mine.map(i => contentRow(i, false)),
+      on && !mine.length && h('button', { type: 'button', class: 'grpadd', on: { click: () => openContent(null) } }, '＋ Shu bo‘limga mavzu'));
+  }));
 }
 
 function goLink(url, cls, inner) {
@@ -810,13 +848,13 @@ function goLink(url, cls, inner) {
 function contentRow(item, named) {
   const b = brandOf(item.brand), done = item.status === 'posted', late = !done && item.day && item.day < today, next = NEXT_STAGE[item.status];
   const row = h('div', { class: 'citem', style: tint(b) },
-    h('div', { class: 'em', 'aria-hidden': 'true' }, b.emoji),
+    named && h('div', { class: 'em', 'aria-hidden': 'true' }, b.emoji),
     h('div', { class: 'cmain' },
       h('button', { type: 'button', class: 'body', on: { click: () => openContent(item) } },
         h('div', { class: 'title' }, item.title),
         item.note && h('div', { class: 'note' }, item.note),
         h('div', { class: 'meta' },
-          (named || !planBrand) && h('span', null, b.name),
+          named && h('span', null, b.name),
           done ? h('span', null, '✅ ' + dayLabel({ day: item.posted })) : item.day && h('span', { class: late ? 'late' : '' }, (late ? 'Kechikdi · ' : '📅 ') + dayLabel(item)),
           item.text && h('span', null, '✍️ yozilgan'))),
       next && h('button', { type: 'button', class: 'step', 'aria-label': next[1] + ': ' + item.title, on: { click: () => moveItem(item, next[0], row) } }, next[1])),
@@ -887,10 +925,10 @@ function renderPlan(app) {
       h('button', { type: 'button', class: planTab === key ? 'on' : '', 'aria-pressed': String(planTab === key), on: { click: () => { planTab = key; render(); } } }, e + ' ' + n + ' ' + of(key).length))));
   const items = of(planTab);
   if (!items.length) return app.append(h('div', { class: 'card' }, h('div', { class: 'empty' }, NO_ITEMS[planTab])));
-  if (planTab !== 'posted') return app.append(h('div', { class: 'card' }, items.map(i => contentRow(i))));
+  if (planTab !== 'posted') return app.append(planBrand ? h('div', { class: 'card' }, items.map(i => contentRow(i, false))) : brandGroups(items));
   for (const month of [...new Set(items.map(i => i.posted.slice(0, 7)))]) {
     const part = items.filter(i => i.posted.slice(0, 7) === month);
-    app.append(h('h2', null, MONTHS[+month.slice(5) - 1] + ' · ' + part.length + ' ta'), h('div', { class: 'card' }, part.map(i => contentRow(i))));
+    app.append(h('h2', null, MONTHS[+month.slice(5) - 1] + ' · ' + part.length + ' ta'), h('div', { class: 'card' }, part.map(i => contentRow(i, !planBrand))));
   }
 }
 
@@ -908,7 +946,7 @@ function openContent(item) {
   if (!plan.brands.length) return openBrand(null);
   const mine = form = item
     ? { kind: 'content', id: item.id, title: item.title, brand: item.brand, note: item.note, link: item.link || '', day: item.day, status: item.status, posted: item.posted, body: item.text ? null : '', text: item.text }
-    : { kind: 'content', key: Math.random().toString(36).slice(2) + Date.now().toString(36), title: '', brand: planBrand && view === 'content' ? planBrand : plan.brands.length === 1 ? plan.brands[0].id : null,
+    : { kind: 'content', key: Math.random().toString(36).slice(2) + Date.now().toString(36), title: '', brand: (view === 'content' && planBrand) || (['content', 'stage'].includes(view) && brandOf(openGroup) && openGroup) || (plan.brands.length === 1 ? plan.brands[0].id : null),
         note: '', link: '', day: null, status: 'script', posted: null, body: '' };
   drawContent(); before = snapshot(); raise(item ? null : 'c-title');
   if (item && item.text) request('/api/content/' + item.id).then(d => {
@@ -986,6 +1024,7 @@ async function submitContent() {
     await saveContent();
     if (view === 'content') { planTab = form.status; if (planBrand) planBrand = brand; }
     if (view === 'stage' && form.status !== 'posted') stageTab = form.status;
+    openGroup = brand;  // Saqlangan mavzu ko'rinib tursin.
     if (cheer) { confetti(btn); fresh = brand; }
     haptic('ok'); closeSheet(); render(); fresh = null;
     toast(cheer ? praise(brand) : isNew ? 'Mavzu saqlandi 📝' : 'Saqlandi');
