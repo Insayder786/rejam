@@ -5,12 +5,15 @@ Bot ham, ilova ham shu bitta hisobdan foydalanadi, shuning uchun raqamlar hamma 
 from collections import defaultdict
 from datetime import date, timedelta
 
+import content
 from storage import now
 
 WEEKDAYS = ('dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba', 'yakshanba')
 SHORT = ('Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya')
 # Daraja: jami bajarilgan ishlar soni bo'yicha.
 LEVELS = ((0, '🌱 Boshlovchi'), (20, '🚶 Harakatchan'), (60, '🏃 Intizomli'), (150, '🏅 Usta'), (300, '🏆 Chempion'))
+# Kontent bo'limlari bo'lsa, umumiy ballning shuncha qismi oylik limitga rioya qilishdan keladi.
+CONTENT_SHARE = 0.4
 LABELS = {5: 'A’lo', 4: 'Yaxshi', 3: 'O‘rtacha', 2: 'Sust', 1: 'Qiyin hafta'}
 TRENDS = {'up': '↗ Yaxshi tomonga ketyapsiz', 'down': '↘ Sur’at pasaymoqda', 'flat': '→ Barqaror'}
 
@@ -34,6 +37,10 @@ def report(store, owner, names, today=None):
         done[day] += count
         if day >= week_start:
             week_by_cat[category] += count
+    plan = content.pace(store, owner, today)
+    posted = content.posted_days(store, owner)
+    for day, count in posted.items():
+        done[day] += count  # Chiqqan kontent ham bajarilgan ish: seriya va grafikda sanaladi.
     missed = store.missed_by_day(owner, (today - timedelta(days=13)).isoformat())
 
     days = []
@@ -53,7 +60,11 @@ def report(store, owner, names, today=None):
     missed7 = sum(known) if known else len(overdue)
     active = sum(1 for d in week if d['done'])
     rate = done7 / (done7 + missed7) if done7 + missed7 else None
-    score = round(100 * (0.7 * rate + 0.3 * active / 7)) if rate is not None else None
+    work = round(100 * (0.7 * rate + 0.3 * active / 7)) if rate is not None else None
+    if work is None or plan['pct'] is None:
+        score = plan['pct'] if work is None else work
+    else:
+        score = round((1 - CONTENT_SHARE) * work + CONTENT_SHARE * plan['pct'])
 
     if prev7 == 0 and done7 == 0:
         trend = 'flat'
@@ -75,7 +86,7 @@ def report(store, owner, names, today=None):
         by_weekday[d.weekday()] += done[d.isoformat()]
     best_day = max(by_weekday, key=by_weekday.get) if sum(by_weekday.values()) >= 7 else None
 
-    total = store.done_total(owner)
+    total = store.done_total(owner) + sum(posted.values())
     level = [name for need, name in LEVELS if total >= need][-1]
     nxt = next(((need, name) for need, name in LEVELS if total < need), None)
 
@@ -105,6 +116,10 @@ def report(store, owner, names, today=None):
     elif carry:
         tips.append('Bugun %d ta ish qolsa, ertaga jami %d ta bo‘ladi. Bittasini hoziroq yopsangiz, ertangi kun '
                     'yengilroq.' % (carry, carry + planned))
+    if plan['behind']:
+        b = max(plan['brands'], key=lambda b: b['behind'])
+        tips.append('%s %s jadvaldan %d ta kontent ortda (%d/%d). Bugun bittasini chiqarsangiz, ball ham ko‘tariladi.'
+                    % (b['emoji'], b['name'], b['behind'], b['posted'], b['goal']))
     if trend == 'up':
         tips.append('Bu hafta o‘tgan haftadan %d ta ko‘p ish bajardingiz (%d → %d). Shu sur’atda davom eting! 💪'
                     % (done7 - prev7, prev7, done7))
@@ -125,6 +140,7 @@ def report(store, owner, names, today=None):
         tips.append('Ertangi kun uchun 1–3 ta ish yozib qo‘ying: reja bo‘lsa, bajarish osonroq.')
 
     return {
+        'work': work, 'content': plan['pct'], 'content_share': round(100 * CONTENT_SHARE),
         'score': score, 'stars': stars(score) if score is not None else 0,
         'label': LABELS[stars(score)] if score is not None else 'Hali ma’lumot kam',
         'trend': trend, 'trend_text': TRENDS[trend], 'done7': done7, 'prev7': prev7, 'missed7': missed7,
@@ -151,6 +167,8 @@ def text(r):
     lines = ['📈 Natijalar — so‘nggi 7 kun', '']
     if r['score'] is not None:
         lines.append('Ball: %d/100 %s — %s' % (r['score'], star_text(r['stars']), r['label']))
+    if r['content'] is not None and r['work'] is not None:
+        lines.append('   ✅ ishlar %d · 🎬 kontent %d' % (r['work'], r['content']))
     lines.append(r['trend_text'] + (' (o‘tgan hafta %d → bu hafta %d ta)' % (r['prev7'], r['done7'])))
     if r['streak']:
         lines.append('🔥 Seriya: %d kun ketma-ket' % r['streak'])

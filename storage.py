@@ -111,6 +111,14 @@ class Store:
             CREATE TABLE IF NOT EXISTS trash (id INTEGER PRIMARY KEY AUTOINCREMENT, owner INTEGER NOT NULL,
                 deleted TEXT NOT NULL, task INTEGER NOT NULL, data TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS tasks_open ON tasks (owner, done, day);
+            -- Kontent reja (content.py): bo'limlar oylik limiti bilan va ularning kontentlari.
+            CREATE TABLE IF NOT EXISTS brands (id INTEGER PRIMARY KEY AUTOINCREMENT, owner INTEGER NOT NULL,
+                name TEXT NOT NULL, emoji TEXT NOT NULL, color TEXT NOT NULL, goal INTEGER NOT NULL,
+                since TEXT NOT NULL, deleted TEXT);
+            CREATE TABLE IF NOT EXISTS contents (id INTEGER PRIMARY KEY AUTOINCREMENT, owner INTEGER NOT NULL,
+                brand INTEGER NOT NULL, title TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '',
+                link TEXT, day TEXT, status TEXT NOT NULL DEFAULT 'idea', created TEXT NOT NULL, posted_at TEXT,
+                deleted TEXT, source TEXT UNIQUE NOT NULL);
             CREATE TABLE IF NOT EXISTS steps (owner INTEGER NOT NULL, day TEXT NOT NULL, count INTEGER NOT NULL,
                 updated TEXT NOT NULL, PRIMARY KEY (owner, day));
         ''')

@@ -10,7 +10,7 @@ case "$url" in https://*) ;; *) echo "Foydalanish: $0 https://domen" >&2; exit 1
 cd "$(dirname "$0")"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-cp -R main.py bot.py run.py storage.py telegram_api.py web.py webpush.py insights.py habits.py steps.py ai.py priority.py backup.py requirements.txt webapp "$tmp/"
+cp -R main.py bot.py run.py storage.py telegram_api.py web.py webpush.py insights.py habits.py steps.py ai.py priority.py backup.py content.py requirements.txt webapp "$tmp/"
 with_data=0; no_steps=0
 for arg in "$@"; do
   case "$arg" in --with-data) with_data=1 ;; --no-steps) no_steps=1 ;; esac

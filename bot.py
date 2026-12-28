@@ -4,6 +4,7 @@ import secrets
 from datetime import date, datetime, timedelta
 import ai
 import backup
+import content
 import habits
 import insights
 import priority
@@ -12,7 +13,7 @@ from storage import REPEATS, TZ, next_occurrence, now, repeat_label, valid_repea
 from telegram_api import APIError
 
 CATEGORIES = {'work': '💼 Ish', 'career': '📈 Karyera', 'family': '🏡 Oila', 'personal': '🌱 Shaxsiy'}
-HOME = {'keyboard': [['☀️ Bugungi ishlar', '➕ Vazifa qo‘shish'], ['🔁 Doimiy ishlar', '📂 Bo‘limlar'],
+HOME = {'keyboard': [['🎬 Kontent', '☀️ Bugungi ishlar'], ['➕ Vazifa qo‘shish'], ['🔁 Doimiy ishlar', '📂 Bo‘limlar'],
                      ['📋 Barcha vazifalar', '📈 Natijalar', '🗂 Arxiv']],
         'resize_keyboard': True, 'input_field_placeholder': 'Vazifa yozing yoki tugmani tanlang'}
 
@@ -81,6 +82,7 @@ def keyboard(rows):
 
 # Kunlik xabarlar: nomi, odatdagi soati, tanlash mumkin bo'lgan soatlar.
 DIGESTS = {'morning': ('☀️ Ertalabki reja', '8', ('6', '7', '8', '9', 'off')),
+           'content': ('🎬 Kontent eslatmasi', '12', ('10', '12', '15', '18', 'off')),
            'evening': ('🌙 Kun yakuni', '21', ('20', '21', '22', 'off'))}
 
 
@@ -394,6 +396,9 @@ class Bot:
                 steps.enable(self.store, owner, int(arg))
                 self.send(owner, '🎯 Yangi maqsad: %s qadam kuniga.' % steps.fmt(arg))
             self.steps(owner)
+        elif text in ('🎬 Kontent', '/kontent'):
+            self.save_draft(None)
+            self.content(owner)
         elif text in ('📈 Natijalar', '/natija'):
             self.save_draft(None)
             self.send(owner, insights.text(insights.report(self.store, owner, CATEGORIES)))
@@ -504,6 +509,14 @@ class Bot:
             self.habits(owner)
             streak = next((h['streak'] for h in habits.report(self.store, owner)['items'] if h['id'] == row['id']), 0)
             return 'Bajarildi ✅' + (' 🔥 %d ketma-ket!' % streak if streak >= 2 else '')
+        elif len(parts) == 2 and parts[0] == 'cdone' and parts[1].isdigit():
+            row = content.get(self.store, owner, int(parts[1]))
+            self.drop_button(owner, data)
+            if not row or row['status'] == 'posted':
+                return 'Bu kontent allaqachon chiqqan ✅' if row else 'Bu kontent o‘chirilgan'
+            content.set_posted(self.store, owner, row, True)
+            b = next(b for b in content.pace(self.store, owner)['brands'] if b['id'] == row['brand'])
+            return '🎉 Chiqdi! %s %s: %d/%d' % (b['emoji'], b['name'], b['posted'], b['goal'])
         elif len(parts) == 2 and parts[0] in ('qdone', 'qtom', 'qsnz') and parts[1].isdigit():
             row = self.store.task(owner, int(parts[1]))
             self.drop_button(owner, data)
@@ -584,6 +597,15 @@ class Bot:
         rows = [[b if isinstance(b, dict) else {'text': b[0], 'callback_data': b[1]} for b in row] for row in buttons]
         self.show(owner, habits.text(data), {'inline_keyboard': rows} if rows else None)
 
+    def content_buttons(self, owner, today):
+        return [[('🎬 Chiqdi: ' + brief(r['title'], 34), 'cdone:%d' % r['id'])] for r in content.due(self.store, owner, today)[:5]]
+
+    def content(self, owner):
+        rows = keyboard(self.content_buttons(owner, now().date()))['inline_keyboard']
+        if self.webapp_url:
+            rows.append([{'text': '🎬 Kontent rejani ochish', 'web_app': {'url': self.webapp_url + '#content'}}])
+        self.show(owner, content.text(self.store, owner), {'inline_keyboard': rows} if rows else None)
+
     def steps(self, owner, guide=None):
         if not self.webapp_url:
             self.send(owner, 'Qadamlar uchun bot internetdagi serverda (WEBAPP_URL bilan) ishlashi kerak.')
@@ -632,7 +654,7 @@ class Bot:
         for key, (name, default, options) in DIGESTS.items():
             value = self.store.get(key + '_hour', default)
             lines.append('%s: %s' % (name, 'o‘chiq' if value == 'off' else value + ':00'))
-            rows.append([(('• ' if o == value else '') + ('O‘chiq' if o == 'off' else ('☀️ ' if key == 'morning' else '🌙 ') + o),
+            rows.append([(('• ' if o == value else '') + ('O‘chiq' if o == 'off' else {'morning': '☀️ ', 'content': '🎬 '}.get(key, '🌙 ') + o),
                           'set:%s:%s' % (key, o)) for o in options])
         self.show(owner, '\n'.join(lines) + '\n\nVaqtni pastdan tanlang (Toshkent vaqti):', keyboard(rows))
 
@@ -681,6 +703,7 @@ class Bot:
             self.remind_one(row, '⏰ Siz so‘ragan eslatma', True)
             self.store.snooze(row['owner'], row['id'], None)
         self.morning(instant)
+        self.content_nudge(instant)
         self.evening(instant)
 
     def remind_one(self, row, head, first):
@@ -698,6 +721,20 @@ class Bot:
         self.store.save_day(int(owner), yesterday, len(self.store.done_on(int(owner), yesterday)),
                             len(self.store.due_today(int(owner), yesterday)))
 
+    def content_nudge(self, instant):
+        """Kunduzi bitta eslatma — faqat bugun chiqadigan kontent bo'lsa yoki jadvaldan ortda qolinsa."""
+        today = instant.date().isoformat()
+        owner = self.store.get('owner')
+        hour = self.hour('content')
+        # Kechqurun (bot endi yongan bo'lsa) yuborilmaydi: o'sha payt kun yakuni keladi.
+        if hour is None or not owner or not hour <= instant.hour < 20 or self.store.get('content_day') == today:
+            return
+        lines = content.lines(self.store, int(owner), instant.date())
+        if lines:
+            self.notify(int(owner), '🎬 Kontent vaqti! Bugun bittasini chiqaring:\n\n' + '\n'.join(lines),
+                        self.content_buttons(int(owner), instant.date()), '🎬 Kontent vaqti!', lines[0])
+        self.store.set('content_day', today)
+
     def morning(self, instant):
         """Har kuni 8:00 da bitta xabar: bugungi va bajarilmay qolgan ishlar, har biri bir bosishda bajariladi."""
         today = instant.date().isoformat()
@@ -706,19 +743,24 @@ class Bot:
         if hour is None or instant.hour < hour or not owner or self.store.get('morning_day') == today:
             return
         rows = self.store.due_today(int(owner), today)
-        if not rows:
+        plan_lines = content.lines(self.store, int(owner), instant.date())
+        if not rows and not plan_lines:
             self.store.set('morning_day', today)
             return
         late = [r for r in rows if r['day'] < today]
         stats = insights.report(self.store, int(owner), CATEGORIES, instant.date())
         plan = self.saved('ai_morning', today)  # Qayta yuborishda AI'dan ikkinchi marta so'ralmaydi.
-        if not plan and ai.available():
+        if rows and not plan and ai.available():
             plan = ai.plan_day(rows, instant.date(), stats)
             if plan:
                 self.store.set('ai_morning', json.dumps(dict(plan, day=today)))
         # AI tanlagan ishlar, keyin muhimligi yuqorilar ro'yxat boshida turadi.
         rows = sorted(rows, key=lambda r: (not (plan and r['id'] in plan['focus']), r['priority'] or 2))
-        lines = ['☀️ Xayrli tong! Bugungi rejangiz — %d ta ish:' % len(rows)]
+        count = 'Bugungi rejangiz — %d ta ish:' % len(rows)
+        if plan_lines:  # Kontent eng muhimi — ro'yxat boshida.
+            lines = ['☀️ Xayrli tong! Avval kontent:'] + plan_lines + (['\n' + count] if rows else [])
+        else:
+            lines = ['☀️ Xayrli tong! ' + count]
         for r in rows[:15]:
             mark = '🎯 ' if plan and r['id'] in plan['focus'] else '⚠️ ' if r['day'] < today else (
                 '🔁 ' if r['repeat'] else '🔴 ' if r['priority'] == 1 else '• ')
@@ -732,9 +774,12 @@ class Bot:
         streak = stats['streak']
         if streak >= 2:
             lines.append('\n🔥 %d kun ketma-ket ish bajaryapsiz — bugun ham davom eting!' % streak)
-        lines.append('\nBajarganingizni pastdan bosing 👇')
-        buttons = [[('✅ ' + r['title'][:40], 'qdone:%s' % r['id'])] for r in rows[:8]]
-        self.notify(int(owner), '\n'.join(lines), buttons, '☀️ Bugungi rejangiz: %d ta ish' % len(rows),
+        buttons = self.content_buttons(int(owner), instant.date())
+        buttons += [[('✅ ' + r['title'][:40], 'qdone:%s' % r['id'])] for r in rows[:8]]
+        if buttons:
+            lines.append('\nBajarganingizni pastdan bosing 👇')
+        self.notify(int(owner), '\n'.join(lines), buttons,
+                    '☀️ Bugungi rejangiz: %d ta ish' % len(rows) if rows else '🎬 Bugun kontent kuni',
                     ('%d tasi muddatidan o‘tgan' % len(late)) if late else 'Ilovani ochib, kunni boshlang')
         self.store.set('morning_day', today)
 
@@ -751,10 +796,14 @@ class Bot:
             return
         done = self.store.done_on(int(owner), today)
         left = self.store.due_today(int(owner), today)
-        if not done and not left:
+        plan = content.pace(self.store, int(owner), instant.date())
+        posted = content.posted_days(self.store, int(owner)).get(today, 0)
+        if not done and not left and not posted and not plan['behind']:
             self.store.set('evening_day', today)
             return
-        if done and not left:
+        if not done and not left:
+            head = '🌙 Kun yakuni'
+        elif done and not left:
             head = '🌙 Kun yakuni: bugungi hamma ish bajarildi — %d ta! 🎉' % len(done)
         else:
             head = '🌙 Kun yakuni: %d ta bajarildi, %d ta qoldi' % (len(done), len(left))
@@ -766,6 +815,10 @@ class Bot:
             lines.append('\n⏳ Qoldi:')
             lines += ['• ' + brief(r['title']) for r in left[:10]] + (['…'] if len(left) > 10 else [])
             lines.append('\nBajarganingizni belgilang yoki qolganini ertaga suring 👇')
+        if plan['brands']:
+            lines.append('\n🎬 Kontent: bugun %d ta chiqdi · oyda %d/%d' % (posted, plan['posted'], plan['goal']))
+            if plan['behind']:
+                lines.append(content.behind_line(plan))
         walked = self.store.steps_since(int(owner), today).get(today) if steps.enabled() else None
         if walked is not None:
             target = steps.goal(self.store)

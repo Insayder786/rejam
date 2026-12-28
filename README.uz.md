@@ -11,6 +11,7 @@ Interfeys o‘zbekcha, vaqt mintaqasi Toshkent (UTC+5). Bitta foydalanuvchi uchu
 - **Tez qo‘shish.** «Ertaga 18:00 da sport» deb yozing yoki **ovozli xabar** yuboring: AI bo‘lim, sana, vaqt, takror va muhimlikni o‘zi ajratadi. AI bo‘lmasa, bot savol-javob bilan qo‘shadi.
 - **Eslatmalar.** Vaqtida, keyin 2 va yana 4 soatdan so‘ng. «1 soatdan keyin» tugmasi bor. Takroriy eslatma 23:00–7:00 oralig‘ida kelmaydi. Telegram’dan tashqari telefonga Web Push ham boradi.
 - **Ertalabki reja va kun yakuni.** Vaqti `/sozlamalar` da tanlanadi yoki o‘chiriladi.
+- **Kontent reja.** Har bir blog yoki brend uchun alohida bo‘lim va oylik limit; holati bo‘laklangan halqada ko‘rinadi. Kontentda g‘oya, matn va link saqlanadi: g‘oya → tayyor → chiqdi. Jadvaldan ortda qolish umumiy ballni tushiradi va kunduzi bitta eslatma keladi.
 - **Doimiy ishlar.** Har kuni, ish kunlari, kun ora, har hafta, tanlangan hafta kunlari yoki har oy. Seriya, 8 haftalik xarita va o‘sish grafigi bilan.
 - **Muhimlik.** Yuqori, o‘rta, past: AI belgilaydi, xohlasangiz o‘zingiz o‘zgartirasiz.
 - **Qaytarish.** Adashib bajarilgan yoki o‘chirilgan vazifa bir bosishda qaytadi.
@@ -40,6 +41,7 @@ flowchart LR
 | `web.py`, `webapp/` | API va ilova sahifasi |
 | `storage.py` | Baza, takrorlanish qoidalari, savat |
 | `ai.py`, `priority.py` | Gemini so‘rovlari va muhimlik |
+| `content.py` | Kontent reja: bo‘limlar, oylik limit, jadval |
 | `habits.py`, `insights.py`, `steps.py` | Odatlar, natijalar, qadamlar |
 | `webpush.py`, `backup.py`, `telegram_api.py` | Telefon eslatmasi, zaxira, Telegram aloqasi |
 

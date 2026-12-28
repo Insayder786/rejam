@@ -269,6 +269,74 @@
   .daychips { display: flex; gap: 6px; margin-top: 10px; }
   .daychips .chip { flex: 1; padding: 9px 0; text-align: center; }
 
+  /* Kontent reja: har bo'lim — «stories» aylanasi, halqasi oylik limitcha bo'lakka bo'lingan */
+  .ct { background: var(--card); border-radius: 18px; padding: 12px 0 4px; margin-bottom: 10px; }
+  .ct-head { display: flex; justify-content: space-between; align-items: center; padding: 0 14px 8px; width: 100%; text-align: left; }
+  .ct-head b { font-size: 17px; }
+  .ct-head span { color: var(--accent); font-size: 14px; }
+  .ct-head small { color: var(--hint); font-size: 14px; font-weight: 400; margin-left: 6px; }
+  .stories { display: flex; gap: 4px; overflow-x: auto; padding: 4px 8px 8px; scrollbar-width: none; }
+  .stories::-webkit-scrollbar { display: none; }
+  .story { flex: 1 0 64px; min-width: 0; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 14px; padding: 4px 2px; transition: transform .12s, opacity .15s; }
+  .story:active { transform: scale(.94); }
+  .story .disc { position: relative; width: 62px; height: 62px; display: grid; place-items: center; font-size: 25px; }
+  .story .disc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .story .disc::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: color-mix(in srgb, var(--c1) 13%, transparent); }
+  .story .disc span { position: relative; }
+  .story .owe { position: absolute; top: -3px; right: -3px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #c9302c; color: #fff;
+    font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; border: 2px solid var(--card); font-style: normal; }
+  .story .nm { font-size: 12px; line-height: 1.2; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .story .ct-n { font-size: 12px; color: var(--hint); font-variant-numeric: tabular-nums; margin-top: -4px; }
+  .story.new .disc::before { inset: 3px; background: none; border: 2px dashed var(--hint); opacity: .55; }
+  .story.new .disc { color: var(--accent); }
+  .stories.pick .story { opacity: .45; }
+  .stories.pick .story.on { opacity: 1; }
+  .story.on .nm { color: var(--c1); color: color-mix(in srgb, var(--c1) 60%, var(--text)); }
+  .seg-new { animation: segpop .7s cubic-bezier(.2,1.6,.4,1); transform-origin: center; }
+  @keyframes segpop { 0% { stroke-width: 0; } 60% { stroke-width: 9; } }
+  .ct-next { border-top: 1px solid var(--line); }
+  .ct-cta { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; font-size: 15px; }
+  .ct-cta span:nth-child(2) { flex: 1; }
+  .ct-cta i { font-style: normal; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .citem { display: flex; align-items: flex-start; gap: 12px; padding: 12px 6px 12px 14px; position: relative; }
+  .citem + .citem::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; border-top: 1px solid var(--line); }
+  .citem .check { border-color: var(--c1); }
+  .citem.done .check { background: var(--c1); }
+  .citem.done .check svg { opacity: 1; }
+  .citem .title { font-weight: 600; }
+  .citem .note { color: var(--hint); font-size: 14px; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+  .golink { flex: none; width: 44px; height: 44px; margin: -6px 0; border-radius: 12px; display: grid; place-items: center; color: var(--accent); text-decoration: none; }
+  .golink svg { width: 20px; height: 20px; }
+  .seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: color-mix(in srgb, var(--hint) 14%, transparent); border-radius: 14px; padding: 4px; margin: 16px 0 10px; }
+  .seg3 button { height: 40px; border-radius: 11px; font-size: 14px; color: var(--hint); }
+  .seg3 button.on { background: color-mix(in srgb, var(--hint) 12%, var(--card)); color: var(--text); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  .plan { padding: 14px; margin-top: 10px; }
+  .plan-top { display: flex; align-items: flex-start; gap: 10px; }
+  .plan-top > div { flex: 1; min-width: 0; }
+  .plan-top .num { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .plan-top .num small { font-size: 16px; color: var(--hint); font-weight: 500; letter-spacing: 0; }
+  .plan-top button { flex: none; height: 40px; padding: 0 12px; border-radius: 12px; background: var(--bg); font-size: 14px; }
+  .plats { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; margin-top: 12px; }
+  .plats i { height: 34px; border-radius: 9px; background: var(--line); display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 700; color: #fff; }
+  .plats i.ok { background: linear-gradient(135deg, var(--c1) 55%, color-mix(in srgb, var(--c1) 75%, var(--c2))); }
+  .plats i.owe { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 45%, transparent) 0 2px, color-mix(in srgb, var(--danger) 12%, transparent) 2px 6px); }
+  .inp { width: 100%; border: 0; outline-offset: 0; border-radius: 12px; padding: 13px 12px; background: var(--bg); font-size: 17px; }
+  .inp.head { font-weight: 600; font-size: 18px; }
+  .linkrow { display: flex; gap: 8px; }
+  .linkrow .inp { flex: 1; min-width: 0; font-size: 16px; }
+  .linkrow a { flex: none; display: grid; place-items: center; padding: 0 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .save.stick { position: sticky; bottom: 0; box-shadow: 0 0 0 8px var(--card); }
+  .bodytext { min-height: 180px; line-height: 1.5; }
+  .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+  .swatches button { aspect-ratio: 1; max-height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--c1), var(--c2)); display: grid; place-items: center; }
+  .swatches button.on { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text); }
+  .swatches.em button { background: var(--bg); font-size: 21px; }
+  .stepper { display: flex; align-items: center; gap: 12px; }
+  .stepper button { width: 52px; height: 48px; border-radius: 14px; background: var(--bg); font-size: 24px; }
+  .stepper input { width: 84px; height: 48px; border: 0; border-radius: 14px; background: var(--bg); text-align: center; font-size: 22px; font-weight: 700; }
+  .stepper span { font-size: 14px; color: var(--hint); }
+  .bit { position: fixed; z-index: 40; width: 9px; height: 9px; border-radius: 2px; pointer-events: none; }
+
   .toast {
     position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 20;
     transform: translate(-50%, 20px); opacity: 0; transition: .2s; pointer-events: none;
@@ -409,10 +477,16 @@ function recall() {
 }
 function accept(data) {
   tasks = data.tasks; today = data.today; pushKey = data.push; stats = data.stats || null;
-  aiOn = !!data.ai; coachData = data.coach || { focus: [], text: null }; habitsData = data.habits || null; stepsData = data.steps || null;
+  aiOn = !!data.ai; coachData = data.coach || { focus: [], text: null }; habitsData = data.habits || null; stepsData = data.steps || null; plan = data.content || null;
 }
 
 async function api(path, body) {
+  const data = await request(path, body);
+  accept(data); remember(data);
+  return data;
+}
+
+async function request(path, body) {
   let res;
   if (archiveSize > PAGE) path += '?archive=' + archiveSize;
   try { res = await fetch(path, {
@@ -433,7 +507,6 @@ async function api(path, body) {
     throw err;
   }
   offline = false;
-  accept(data); remember(data);
   return data;
 }
 
@@ -510,8 +583,10 @@ function renderSearch(app) {
     const found = words.length ? tasks.filter(t => words.every(w => plainText(t.title).includes(w))) : [];
     const open = found.filter(t => !t.done).sort(byDay), done = found.filter(t => t.done).sort((a, b) => (b.done_at || '').localeCompare(a.done_at || ''));
     box.replaceChildren();
-    if (!words.length) box.append(h('div', { class: 'empty' }, 'Ochiq ishlar va arxivdan qidiradi.'));
-    else if (!found.length) box.append(h('div', { class: 'empty' }, '«' + searchText.trim() + '» bo‘yicha hech narsa topilmadi.'));
+    const ideas = words.length && plan ? plan.items.filter(i => words.every(w => plainText(i.title + ' ' + i.note).includes(w))) : [];
+    if (!words.length) box.append(h('div', { class: 'empty' }, 'Ochiq ishlar, arxiv va kontentdan qidiradi.'));
+    else if (!found.length && !ideas.length) box.append(h('div', { class: 'empty' }, '«' + searchText.trim() + '» bo‘yicha hech narsa topilmadi.'));
+    if (ideas.length) box.append(h('h2', null, 'Kontent · ' + ideas.length), h('div', { class: 'card' }, ideas.slice(0, 50).map(i => contentRow(i))));
     if (open.length) box.append(h('h2', null, 'Ochiq · ' + open.length), listCard(open, true));
     if (done.length) box.append(h('h2', null, 'Bajarilgan · ' + done.length), listCard(done.slice(0, 100), true));
   };
@@ -604,6 +679,12 @@ function renderStats(app) {
       h('div', { class: 'tile' }, h('b', null, String(s.done7)), h('span', null, 'ta bajarildi')),
       h('div', { class: 'tile' }, h('b', null, s.rate == null ? '–' : s.rate + '%'), h('span', null, 'bajarish darajasi')),
       h('div', { class: 'tile' }, h('b', null, '🔥 ' + s.streak), h('span', null, 'kun ketma-ket'))),
+    plan && plan.brands.length > 0 && h('h2', null, '🎬 Kontent · ' + plan.month),
+    plan && plan.brands.length > 0 && h('div', { class: 'card' },
+      s.content != null && s.work != null && h('div', { class: 'catrow' }, h('div', { class: 'top' }, h('b', null, 'Ball tarkibi'), h('span', null, '✅ ishlar ' + s.work + ' · 🎬 kontent ' + s.content))),
+      plan.brands.map(b => h('div', { class: 'catrow', style: { '--c': TINTS[b.color][0] } },
+        h('div', { class: 'top' }, h('b', null, b.emoji + ' ' + b.name), h('span', null, b.posted + '/' + b.goal + (b.behind ? ' · ' + b.behind + ' ta ortda' : ' ✓'))),
+        h('div', { class: 'bar' }, h('i', { style: { width: Math.min(100, 100 * b.posted / b.goal) + '%' } }))))),
     h('h2', null, '🧠 Maslahatchi'),
     h('div', { class: 'card tips' },
       coachData.text && h('p', null, h('span', null, '✨'), h('span', null, h('b', null, 'AI murabbiy: '), coachData.text)),
@@ -625,7 +706,342 @@ function renderStats(app) {
       s.next_level && h('div', { class: 'sc-line' }, s.next_level.name + ' darajasiga yana ' + s.next_level.need + ' ta ish')),
     h('details', { class: 'how' }, h('summary', null, 'Ball qanday hisoblanadi?'),
       h('p', null, 'So‘nggi 7 kun: bajarilgan ishlarning rejadagilarga nisbati (70%) va ish qilingan kunlar soni (30%). ' +
-        'Kun yakunida qolgan har bir ish «qoldi» bo‘lib sanaladi. 90+ — a’lo, 75+ — yaxshi, 55+ — o‘rtacha.')));
+        'Kun yakunida qolgan har bir ish «qoldi» bo‘lib sanaladi. 90+ — a’lo, 75+ — yaxshi, 55+ — o‘rtacha.' +
+        (plan && plan.brands.length ? ' Umumiy ballning ' + s.content_share + '% qismi kontentdan: shu kungacha chiqishi kerak bo‘lgan kontentning necha foizi chiqqani.' : ''))));
+}
+
+/* ---------- kontent reja ---------- */
+// c1 — oq yozuv o'qiladigan to'q tus, c2 — halqa oxiridagi yorqin tus.
+const TINTS = { pink: ['#d62976', '#ff8a3c'], red: ['#d92d20', '#ff7a59'], violet: ['#7c3aed', '#c084fc'], blue: ['#2563eb', '#38bdf8'],
+  green: ['#15803d', '#7ddc4a'], amber: ['#b45309', '#facc15'], teal: ['#0f766e', '#2dd4bf'], slate: ['#475569', '#94a3b8'] };
+const tint = b => ({ '--c1': TINTS[b.color][0], '--c2': TINTS[b.color][1] });
+const EMOJIS = ['📸', '▶️', '🎬', '🎙', '👤', '🧱', '💼', '📚', '✈️', '🍽', '🏋️', '💡', '🎵', '🛍', '📰', '❤️'];
+const STAGES = { idea: ['💡', 'G‘oya'], ready: ['🎬', 'Tayyor'], posted: ['✅', 'Chiqdi'] };
+const LINK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.4 6"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.2-1.3"/></svg>';
+let plan = null, planBrand = null, planTab = 'idea', fresh = null;
+const brandOf = id => plan && plan.brands.find(b => b.id === id);
+const waiting = () => plan.items.filter(i => i.status !== 'posted');
+
+function planRing(b, size) {
+  const w = 5, r = size / 2 - w / 2 - 1, c = 2 * Math.PI * r, n = b.goal, mid = size / 2, soft = n <= 15;
+  const circle = (from, len, color, cls) => `<circle${cls ? ` class="${cls}"` : ''} cx="${mid}" cy="${mid}" r="${r}" fill="none" stroke="${color}" stroke-width="${w}" ` +
+    `stroke-linecap="${soft && n > 1 ? 'round' : 'butt'}" stroke-dasharray="${len} ${c - len}" transform="rotate(${-90 + 360 * from / c} ${mid} ${mid})"/>`;
+  const mix = k => `color-mix(in srgb, ${TINTS[b.color][1]} ${Math.round(100 * k)}%, ${TINTS[b.color][0]})`;
+  let out = '';
+  if (n > 31) {  // Bo'laklar juda mayda bo'lib qolardi: yaxlit halqa.
+    out = circle(0, c, 'color-mix(in srgb, var(--hint) 26%, transparent)') + (b.posted ? circle(0, c * Math.min(1, b.posted / n), TINTS[b.color][0]) : '');
+  } else {
+    const step = c / n, gap = n === 1 ? 0 : soft ? w + 3 : 2;
+    for (let i = 0; i < n; i++) out += circle(i * step + gap / 2, step - gap,
+      i < b.posted ? mix(n > 1 ? i / (n - 1) : 0) : 'color-mix(in srgb, var(--hint) 26%, transparent)',
+      fresh === b.id && i === b.posted - 1 ? 'seg-new' : '');
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true">${out}</svg>`;
+}
+
+function stories(pick) {
+  return h('div', { class: 'stories' + (pick && planBrand ? ' pick' : '') }, plan.brands.map(b =>
+    h('button', { type: 'button', class: 'story' + (pick && planBrand === b.id ? ' on' : ''), style: tint(b), 'aria-pressed': pick ? String(planBrand === b.id) : null,
+      'aria-label': b.name + ': oyda ' + b.posted + '/' + b.goal + (b.behind ? ', jadvaldan ' + b.behind + ' ta ortda' : ''),
+      on: { click: () => { haptic(); if (pick) { planBrand = planBrand === b.id ? null : b.id; render(); } else openPlan(b.id); } } },
+      h('div', { class: 'disc', html: planRing(b, 62) }, h('span', null, b.emoji), b.behind > 0 && h('i', { class: 'owe' }, '−' + b.behind)),
+      h('div', { class: 'nm' }, b.name), h('div', { class: 'ct-n' }, b.posted + '/' + b.goal))),
+    pick ? h('button', { type: 'button', class: 'story new', on: { click: () => openBrand(null) } },
+        h('div', { class: 'disc' }, h('span', null, '＋')), h('div', { class: 'nm' }, 'Bo‘lim'))
+      : h('button', { type: 'button', class: 'story new', on: { click: () => openContent(null) } },
+        h('div', { class: 'disc' }, h('span', null, '＋')), h('div', { class: 'nm' }, 'G‘oya')));
+}
+
+function openPlan(brand) {
+  planBrand = brand || null;
+  const mine = waiting().filter(i => !planBrand || i.brand === planBrand);
+  planTab = mine.some(i => i.status === 'ready') && !mine.some(i => i.status === 'idea') ? 'ready' : 'idea';
+  go('content');
+}
+
+const planStart = () => h('div', { class: 'habit-empty' }, 'Har bir blog yoki brend uchun oylik limit qo‘ying, g‘oyalarni shu yerda yig‘ing.',
+  h('br'), h('button', { type: 'button', on: { click: () => openBrand(null) } }, '＋ Birinchi bo‘limni qo‘shish'));
+
+// Bosh sahifaning eng tepasida: oy holati bir qarashda va bugungi bitta qadam.
+function planCard() {
+  if (!plan) return null;
+  if (!plan.brands.length) return h('div', { class: 'ct' }, h('div', { class: 'ct-head' }, h('b', null, '🎬 Kontent reja')), planStart());
+  const due = waiting().filter(i => i.day && i.day <= today).sort(byDay);
+  const ahead = waiting().filter(i => i.day && i.day > today).sort(byDay)[0];
+  const worst = plan.brands.filter(b => b.behind).sort((a, b) => b.behind - a.behind)[0];
+  const line = (icon, text, act, fn) => h('button', { type: 'button', class: 'ct-cta', on: { click: fn } }, h('span', null, icon), h('span', null, text), h('i', null, act));
+  let next;
+  if (due.length) next = [...due.slice(0, 2).map(i => contentRow(i, true)),
+    due.length > 2 && line('📌', 'Yana ' + (due.length - 2) + ' ta kontent kutyapti', 'Ko‘rish ›', () => openPlan(null))];
+  else if (worst) next = line('⚡️', worst.name + ' — ' + worst.behind + ' ta ortda. Bugun bittasini chiqaring!', 'Tanlash ›', () => openPlan(worst.id));
+  else if (plan.brands.every(b => !b.left)) next = line('🏆', 'Oylik reja to‘liq bajarildi. Barakalla!', 'Ko‘rish ›', () => openPlan(null));
+  else if (ahead) next = line('✅', 'Jadvaldasiz. Keyingisi: ' + ahead.title + ' · ' + dayLabel(ahead).toLowerCase(), 'Ochish ›', () => openContent(ahead));
+  else next = line('💡', waiting().length ? 'Jadvaldasiz. ' + waiting().length + ' ta g‘oya kutyapti — biriga kun belgilang' : 'G‘oyalar bo‘sh. Bittasini hozir yozib qo‘ying', waiting().length ? 'Tanlash ›' : 'Yozish ›',
+    () => waiting().length ? openPlan(null) : openContent(null));
+  return h('div', { class: 'ct' },
+    h('button', { type: 'button', class: 'ct-head', on: { click: () => openPlan(null) } },
+      h('b', null, '🎬 Kontent', h('small', null, plan.month + ' · ' + plan.posted + '/' + plan.goal)), h('span', null, 'Reja ›')),
+    stories(false), h('div', { class: 'ct-next' }, next));
+}
+
+function goLink(url, cls, inner) {
+  return h('a', Object.assign({ class: cls, href: url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Linkni ochish',
+    on: { click: e => { if (inTelegram && tg.openLink) { e.preventDefault(); tg.openLink(url); } } } }, inner));
+}
+
+function contentRow(item, home) {
+  const b = brandOf(item.brand), done = item.status === 'posted', late = !done && item.day && item.day < today;
+  const row = h('div', { class: 'citem' + (done ? ' done' : ''), style: tint(b) },
+    h('button', { type: 'button', class: 'check', 'aria-label': done ? 'Chiqmagan deb belgilash' : 'Chiqdi deb belgilash', html: CHECK, on: { click: () => postItem(item, row) } }),
+    h('button', { type: 'button', class: 'body', on: { click: () => openContent(item) } },
+      h('div', { class: 'title' }, item.title),
+      !home && item.note && h('div', { class: 'note' }, item.note),
+      h('div', { class: 'meta' },
+        (home || !planBrand) && h('span', null, b.emoji + ' ' + b.name),
+        done ? h('span', null, '✅ ' + dayLabel({ day: item.posted })) : item.day && h('span', { class: late ? 'late' : '' }, (late ? 'Kechikdi · ' : '📅 ') + dayLabel(item)),
+        home && item.status === 'idea' && h('span', null, '💡 hali g‘oya'),
+        !home && item.text && h('span', null, '📝 matni bor'))),
+    item.link && goLink(item.link, 'golink', { html: LINK_ICON }));
+  return row;
+}
+
+function confetti(el) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !el || !el.animate) return;
+  const box = el.getBoundingClientRect(), colors = Object.values(TINTS).map(t => t[1]);
+  for (let i = 0; i < 26; i++) {
+    const bit = h('i', { class: 'bit', style: { background: colors[i % colors.length], left: box.left + box.width / 2 + 'px', top: box.top + box.height / 2 + 'px' } });
+    document.body.append(bit);
+    const angle = Math.random() * 2 * Math.PI, far = 60 + Math.random() * 130, x = Math.cos(angle) * far, y = Math.sin(angle) * far;
+    bit.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${x}px, ${y - 40}px) rotate(${angle * 200}deg)`, opacity: 1, offset: .55 },
+      { transform: `translate(${x * 1.2}px, ${y + 150}px) rotate(${angle * 400}deg)`, opacity: 0 }], { duration: 1000 + Math.random() * 500, easing: 'cubic-bezier(.15,.7,.4,1)' }).onfinish = () => bit.remove();
+  }
+}
+function praise(id) {
+  const b = brandOf(id);
+  return !b ? 'Chiqdi 🎉' : b.posted === b.goal ? '🏆 ' + b.name + ': oylik limit bajarildi!' : '🎉 ' + b.name + ': ' + b.posted + '/' + b.goal + (b.left ? ' — yana ' + b.left + ' ta' : '');
+}
+
+async function postItem(item, row) {
+  if (row.dataset.busy) return;
+  row.dataset.busy = 1;
+  const posting = item.status !== 'posted';
+  row.classList.toggle('done', posting); haptic(posting ? 'ok' : 'tap');
+  if (posting) confetti(row.querySelector('.check'));
+  try {
+    await api('/api/content/' + item.id, { action: posting ? 'posted' : 'undo' });
+    if (posting) { fresh = item.brand; toast(praise(item.brand), () => api('/api/content/' + item.id, { action: 'undo' })); }
+    setTimeout(() => { render(); fresh = null; }, posting ? 550 : 0);
+  } catch (e) { delete row.dataset.busy; row.classList.toggle('done', !posting); toast(e.message); }
+}
+
+function planSummary() {
+  const b = brandOf(planBrand);
+  const left = plan.days_left === 1 ? 'oyning oxirgi kuni' : 'oy oxirigacha ' + plan.days_left + ' kun';
+  const state = x => x.behind ? h('div', { class: 'sc-line down' }, 'Jadvaldan ' + x.behind + ' ta ortda — shu kungacha ' + x.expected + ' ta chiqishi kerak edi')
+    : h('div', { class: 'sc-line up' }, x.posted >= x.goal ? '🏆 Oylik limit bajarildi!' : '✓ Jadval bo‘yicha ketyapsiz');
+  if (!b) return h('div', { class: 'card plan' }, h('div', { class: 'plan-top' }, h('div', null,
+      h('div', { class: 'num' }, String(plan.posted), h('small', null, ' / ' + plan.goal + ' ta chiqdi')),
+      plan.behind ? h('div', { class: 'sc-line down' }, 'Jadvaldan ' + plan.behind + ' ta ortda') : h('div', { class: 'sc-line up' }, '✓ Hammasi jadval bo‘yicha'),
+      h('div', { class: 'sc-line' }, left + ' · bitta bo‘limni ko‘rish uchun aylanani bosing'))));
+  // Har katak — bitta kontent; to'lganining ichida chiqqan kuni turadi.
+  const days = plan.items.filter(i => i.brand === b.id && i.posted && i.posted.slice(0, 7) === today.slice(0, 7)).map(i => +i.posted.slice(8)).sort((x, y) => x - y);
+  return h('div', { class: 'card plan', style: tint(b) },
+    h('div', { class: 'plan-top' },
+      h('div', null, h('div', { class: 'num' }, String(b.posted), h('small', null, ' / ' + b.goal + ' · ' + b.name)), state(b),
+        h('div', { class: 'sc-line' }, left + (b.left ? ' · yana ' + b.left + ' ta' : '') + (b.prev ? ' · o‘tgan oy ' + b.prev + ' ta' : ''))),
+      h('button', { type: 'button', on: { click: () => openBrand(b) } }, '⚙️ Limit')),
+    h('div', { class: 'plats', role: 'img', 'aria-label': b.goal + ' tadan ' + b.posted + ' tasi chiqdi' },
+      Array.from({ length: Math.max(b.goal, b.posted) }, (_, i) => h('i', { class: i < b.posted ? 'ok' : i < b.expected ? 'owe' : '' }, i < b.posted ? String(days[i] || '✓') : ''))));
+}
+
+function renderPlan(app) {
+  if (!inTelegram) app.append(h('button', { type: 'button', class: 'back', on: { click: () => go('home') } }, '‹ Orqaga'));
+  app.append(h('header', null, h('div', { class: 'date' }, plan ? plan.month : ''), h('h1', null, '🎬 Kontent')));
+  if (!plan) return app.append(listCard([], false, 'Kontent reja yuklanmadi.'));
+  if (!plan.brands.length) return app.append(h('div', { class: 'card' }, planStart()));
+  if (planBrand && !brandOf(planBrand)) planBrand = null;
+  const mine = plan.items.filter(i => !planBrand || i.brand === planBrand), of = s => mine.filter(i => i.status === s);
+  append(app, h('div', { class: 'ct' }, stories(true)), planSummary(),
+    h('div', { class: 'seg3', role: 'group', 'aria-label': 'Holati' }, Object.entries(STAGES).map(([key, [e, n]]) =>
+      h('button', { type: 'button', class: planTab === key ? 'on' : '', 'aria-pressed': String(planTab === key), on: { click: () => { planTab = key; render(); } } }, e + ' ' + n + ' ' + of(key).length))));
+  const items = of(planTab), empty = { idea: 'G‘oya yo‘q. Miyangizga kelganini shu zahoti yozib qo‘ying — sarlavhaning o‘zi yetadi.',
+    ready: 'Tayyor kontent yo‘q. G‘oyani ochib, matnini yoki linkini qo‘shing va «Tayyor» deb belgilang.', posted: 'Hali kontent chiqmagan. Birinchisini belgilang — aylana to‘la boshlaydi!' }[planTab];
+  if (!items.length) return app.append(h('div', { class: 'card' }, h('div', { class: 'empty' }, empty)));
+  if (planTab !== 'posted') return app.append(h('div', { class: 'card' }, items.map(i => contentRow(i))));
+  for (const month of [...new Set(items.map(i => i.posted.slice(0, 7)))]) {
+    const part = items.filter(i => i.posted.slice(0, 7) === month);
+    app.append(h('h2', null, MONTHS[+month.slice(5) - 1] + ' · ' + part.length + ' ta'), h('div', { class: 'card' }, part.map(i => contentRow(i))));
+  }
+}
+
+/* Kontent oynasi. Tashqarisi bosilsa ham yozilgan narsa yo'qolmaydi: o'zi saqlanadi. */
+let saving = Promise.resolve(), before = '';
+const snapshot = () => JSON.stringify(contentData());
+function contentData() {
+  const first = (form.note || form.body || '').trim().split('\n')[0].slice(0, 80);
+  const data = { title: form.title.trim() || first, brand: form.brand, note: form.note, link: form.link.trim(), day: form.day, status: form.status, posted: form.status === 'posted' ? form.posted : null };
+  if (form.body != null) data.body = form.body;  // Matn yuklanmagan bo'lsa, serverdagisiga tegilmaydi.
+  return data;
+}
+
+function openContent(item) {
+  if (!plan.brands.length) return openBrand(null);
+  const mine = form = item
+    ? { kind: 'content', id: item.id, title: item.title, brand: item.brand, note: item.note, link: item.link || '', day: item.day, status: item.status, posted: item.posted, body: item.text ? null : '', text: item.text }
+    : { kind: 'content', key: Math.random().toString(36).slice(2) + Date.now().toString(36), title: '', brand: planBrand && view === 'content' ? planBrand : plan.brands.length === 1 ? plan.brands[0].id : null,
+        note: '', link: '', day: null, status: 'idea', posted: null, body: '' };
+  drawContent(); before = snapshot(); raise(item ? null : 'c-title');
+  if (item && item.text) request('/api/content/' + item.id).then(d => {
+    if (form !== mine) return;
+    form.body = d.body; const clean = JSON.stringify(Object.assign(JSON.parse(before), { body: d.body })); before = clean; drawContent();
+  }).catch(e => { if (form === mine) { form.failed = true; drawContent(); toast(e.message); } });
+}
+
+const grow = el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; };
+function drawContent() {
+  const sheet = document.getElementById('sheet'), editing = !!form.id, posted = form.status === 'posted';
+  const focused = (document.activeElement || {}).id, label = (document.activeElement || {}).textContent, at = sheet.scrollTop;
+  const chip = (name, on, fn, c) => h('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), 'aria-pressed': String(!!on), style: c ? { '--c': c } : null,
+    on: { click: () => { fn(); drawContent(); } } }, name);
+  const area = (id, key, attrs) => h('textarea', Object.assign({ id, on: { input: e => { form[key] = e.target.value; grow(e.target); ready(); } } }, attrs));
+  const ready = () => { document.getElementById('save').disabled = !contentData().title || !form.brand; };
+  const url = /^https?:\/\/\S+\.\S+$/i.test(form.link.trim()) ? form.link.trim() : null;
+  const key = posted ? 'posted' : 'day', near = posted ? shift(today, -1) : shift(today, 1), other = form[key] && form[key] !== today && form[key] !== near;
+  sheet.replaceChildren(...[
+    h('h3', { id: 'sheet-title' }, editing ? 'Kontent' : 'Yangi g‘oya'),
+    h('input', { class: 'inp head', id: 'c-title', 'aria-label': 'Sarlavha', maxlength: 200, placeholder: 'Sarlavha: nima haqida?', enterkeyhint: 'done',
+      on: { input: e => { form.title = e.target.value; ready(); }, keydown: e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } } } }),
+    h('div', { class: 'label' }, 'Qaysi bo‘lim uchun?'),
+    h('div', { class: 'chips' }, plan.brands.map(b => chip(b.emoji + '\u2002' + b.name, form.brand === b.id, () => { form.brand = b.id; }, TINTS[b.color][0]))),
+    h('label', { class: 'label', for: 'c-note', style: { display: 'block' } }, '💡 G‘oyasi'),
+    area('c-note', 'note', { maxlength: 3000, placeholder: 'Izoh: asosiy fikr, ilgak, misol…' }),
+    form.text || form.body || form.wide
+      ? [h('label', { class: 'label', for: 'c-body', style: { display: 'block' } }, '✍️ Kontent matni'),
+        area('c-body', 'body', { class: 'bodytext', maxlength: 20000, disabled: form.body == null, placeholder: form.body == null ? (form.failed ? 'Matn yuklanmadi. Internetni tekshirib, qayta oching.' : 'Yuklanmoqda…') : 'Ssenariy yoki post matnini shu yerga yozing' })]
+      : h('button', { type: 'button', class: 'ai-btn', on: { click: () => { form.wide = true; drawContent(); document.getElementById('c-body').focus(); } } }, '✍️ Kontentning o‘zini yozish'),
+    h('label', { class: 'label', for: 'c-link', style: { display: 'block' } }, '🔗 Link (Google Docs, Drive, referens…)'),
+    h('div', { class: 'linkrow' },
+      h('input', { class: 'inp', id: 'c-link', type: 'url', inputmode: 'url', maxlength: 2000, autocapitalize: 'off', placeholder: 'https://',
+        on: { input: e => { form.link = e.target.value; }, change: () => { let v = form.link.trim(); if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; form.link = v; drawContent(); } } }),
+      url && goLink(url, '', {})),
+    h('div', { class: 'label' }, 'Holati'),
+    h('div', { class: 'chips' }, Object.entries(STAGES).map(([k, [e, n]]) => chip(e + '\u2002' + n, form.status === k, () => { form.status = k; if (k === 'posted') form.posted = form.posted || today; }))),
+    h('div', { class: 'label' }, posted ? 'Qachon chiqdi?' : 'Qachon chiqadi?'),
+    h('div', { class: 'chips' },
+      chip('Bugun', form[key] === today, () => { form[key] = today; }),
+      chip(posted ? 'Kecha' : 'Ertaga', form[key] === near, () => { form[key] = near; }),
+      chip('📅 Boshqa', other, () => { if (!other) form[key] = shift(today, posted ? -2 : 2); }),
+      !posted && chip('Sanasiz', !form.day, () => { form.day = null; })),
+    other && h('input', { class: 'field', type: 'date', 'aria-label': 'Sana', value: form[key], max: posted ? today : null, on: { change: e => { if (e.target.value) form[key] = e.target.value; } } }),
+    h('button', { class: 'save stick', id: 'save', type: 'submit' }, editing ? 'Saqlash' : 'Qo‘shish'),
+    editing && h('div', { class: 'row' }, h('button', { type: 'button', class: 'danger', on: { click: removeContent } }, '🗑 O‘chirish')),
+  ].flat().filter(Boolean));
+  const open = sheet.querySelector('.linkrow a'); if (open) open.textContent = 'Ochish ↗';
+  document.getElementById('c-title').value = form.title; document.getElementById('c-link').value = form.link;
+  for (const [id, k] of [['c-note', 'note'], ['c-body', 'body']]) { const el = document.getElementById(id); if (el) { el.value = form[k] || ''; grow(el); } }
+  sheet.scrollTop = at; ready();
+  const same = (focused && document.getElementById(focused)) || (label && [...sheet.querySelectorAll('.chip')].find(c => c.textContent === label));
+  if (same && sheet.contains(same)) same.focus({ preventScroll: true });
+}
+
+// Saqlashlar navbat bilan ketadi: avtomatik va qo'lda saqlash to'qnashib, ikkita yozuv chiqmaydi.
+function saveContent() {
+  const mine = form;
+  return saving = saving.catch(() => {}).then(async () => {
+    if (form !== mine) return;
+    const sent = contentData();
+    if (mine.id && JSON.stringify(sent) === before) return;
+    const data = await api('/api/content' + (mine.id ? '/' + mine.id : ''), Object.assign(mine.id ? { action: 'edit' } : { key: mine.key }, sent));
+    if (!mine.id) mine.id = data.added;
+    before = JSON.stringify(sent);
+    return true;
+  });
+}
+
+async function submitContent() {
+  const btn = document.getElementById('save'), isNew = !form.id, brand = form.brand, was = isNew ? null : (plan.items.find(i => i.id === form.id) || {}).status;
+  const cheer = form.status === 'posted' && was !== 'posted';
+  btn.disabled = true;
+  try {
+    await saveContent();
+    if (view === 'content') { planTab = form.status; if (planBrand) planBrand = brand; }
+    if (cheer) { confetti(btn); fresh = brand; }
+    haptic('ok'); closeSheet(); render(); fresh = null;
+    toast(cheer ? praise(brand) : isNew ? 'G‘oya saqlandi 💡' : 'Saqlandi');
+  } catch (e) { btn.disabled = false; toast(e.message); }
+}
+
+// Oyna tashqarisi, Escape yoki «orqaga»: kontent matni jimgina saqlanadi, saqlanmasa oyna yopilmaydi.
+async function dismiss() {
+  if (form.kind !== 'content' || snapshot() === before) return closeSheet();
+  const data = contentData();
+  if (!data.title) return closeSheet();
+  if (!data.brand) return toast('Yozganingiz saqlanishi uchun bo‘limni tanlang');
+  await submitContent();
+}
+addEventListener('visibilitychange', () => {
+  if (document.hidden && form.kind === 'content' && document.getElementById('sheet').classList.contains('open') && snapshot() !== before && contentData().title && form.brand) saveContent().catch(() => {});
+}, true);
+
+async function removeContent() {
+  const id = form.id;
+  try {
+    await saving.catch(() => {});
+    await api('/api/content/' + id, { action: 'delete' });
+    closeSheet(); render(); toast('O‘chirildi', () => api('/api/content/' + id, { action: 'restore' }));
+  } catch (e) { toast(e.message); }
+}
+
+/* Bo'lim: nomi, belgisi, rangi va oylik limiti */
+function openBrand(b) {
+  const free = Object.keys(TINTS).find(c => !plan.brands.some(x => x.color === c)) || 'pink';
+  form = b ? { kind: 'brand', id: b.id, name: b.name, emoji: b.emoji, color: b.color, goal: b.goal } : { kind: 'brand', name: '', emoji: EMOJIS[0], color: free, goal: 12 };
+  drawBrand(); raise(b ? null : 'b-name');
+}
+function drawBrand() {
+  const sheet = document.getElementById('sheet'), length = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).getUTCDate();
+  const label = (document.activeElement || {}).ariaLabel;
+  const ready = () => {
+    document.getElementById('save').disabled = !form.name.trim() || !(form.goal >= 1 && form.goal <= 90);
+    const every = length / form.goal;
+    document.getElementById('b-pace').textContent = !(form.goal >= 1) ? '' : every < 1 ? 'kuniga ' + (form.goal / length).toFixed(1).replace('.', ',') + ' ta' : every < 1.05 ? 'har kuni bitta' : 'har ' + every.toFixed(1).replace('.', ',').replace(',0', '') + ' kunda bitta';
+  };
+  const step = n => () => { form.goal = Math.min(90, Math.max(1, (form.goal || 0) + n)); document.getElementById('b-goal').value = form.goal; ready(); };
+  sheet.replaceChildren(...[
+    h('h3', { id: 'sheet-title' }, form.id ? 'Bo‘lim' : 'Yangi bo‘lim'),
+    h('input', { class: 'inp head', id: 'b-name', 'aria-label': 'Bo‘lim nomi', maxlength: 40, placeholder: 'Masalan: Instagram', on: { input: e => { form.name = e.target.value; ready(); } } }),
+    h('label', { class: 'label', for: 'b-goal', style: { display: 'block' } }, 'Oylik limit — oyiga nechta kontent?'),
+    h('div', { class: 'stepper' }, h('button', { type: 'button', 'aria-label': 'Kamaytirish', on: { click: step(-1) } }, '−'),
+      h('input', { id: 'b-goal', type: 'number', inputmode: 'numeric', min: 1, max: 90, on: { input: e => { form.goal = parseInt(e.target.value, 10) || 0; ready(); } } }),
+      h('button', { type: 'button', 'aria-label': 'Ko‘paytirish', on: { click: step(1) } }, '＋'), h('span', { id: 'b-pace' })),
+    h('div', { class: 'label' }, 'Belgisi'),
+    h('div', { class: 'swatches em' }, [...new Set([form.emoji, ...EMOJIS])].slice(0, 16).sort((x, y) => EMOJIS.indexOf(x) - EMOJIS.indexOf(y)).map(e =>
+      h('button', { type: 'button', class: form.emoji === e ? 'on' : '', 'aria-label': 'Belgi ' + e, 'aria-pressed': String(form.emoji === e), on: { click: () => { form.emoji = e; drawBrand(); } } }, e))),
+    h('div', { class: 'label' }, 'Rangi'),
+    h('div', { class: 'swatches' }, Object.keys(TINTS).map((c, i) =>
+      h('button', { type: 'button', class: form.color === c ? 'on' : '', style: tint({ color: c }), 'aria-label': 'Rang ' + (i + 1), 'aria-pressed': String(form.color === c), on: { click: () => { form.color = c; drawBrand(); } } }))),
+    h('button', { class: 'save', id: 'save', type: 'submit' }, form.id ? 'Saqlash' : 'Qo‘shish'),
+    form.id && h('div', { class: 'row' }, h('button', { type: 'button', class: 'danger', on: { click: removeBrand } }, '🗑 Bo‘limni o‘chirish')),
+  ].filter(Boolean));
+  document.getElementById('b-name').value = form.name; document.getElementById('b-goal').value = form.goal || '';
+  ready();
+  const same = label && [...sheet.querySelectorAll('button')].find(x => x.ariaLabel === label);
+  if (same) same.focus({ preventScroll: true });
+}
+async function submitBrand() {
+  const btn = document.getElementById('save'); btn.disabled = true;
+  try {
+    const data = await api('/api/brands' + (form.id ? '/' + form.id : ''), { action: 'edit', name: form.name, emoji: form.emoji, color: form.color, goal: form.goal });
+    if (!form.id && view === 'content') planBrand = data.added;
+    haptic('ok'); closeSheet(); render(); toast(form.id ? 'Saqlandi' : 'Bo‘lim qo‘shildi ✅');
+  } catch (e) { btn.disabled = false; toast(e.message); }
+}
+async function removeBrand() {
+  const id = form.id;
+  try {
+    await api('/api/brands/' + id, { action: 'delete' });
+    closeSheet(); render(); toast('Bo‘lim o‘chirildi', () => api('/api/brands/' + id, { action: 'restore' }));
+  } catch (e) { toast(e.message); }
 }
 
 /* ---------- doimiy ishlar ---------- */
@@ -862,8 +1278,8 @@ function draw() {
   const open = tasks.filter(t => !t.done);
   const d = asDate(today);
   app.replaceChildren();
-  document.getElementById('add').hidden = ['archive', 'stats', 'search'].includes(view);
-  document.getElementById('add').textContent = view === 'habits' ? '＋ Doimiy ish qo‘shish' : '＋ Vazifa qo‘shish';
+  document.getElementById('add').hidden = ['archive', 'stats', 'search'].includes(view) || (view === 'content' && !(plan && plan.brands.length));
+  document.getElementById('add').textContent = view === 'habits' ? '＋ Doimiy ish qo‘shish' : view === 'content' ? '＋ G‘oya qo‘shish' : '＋ Vazifa qo‘shish';
 
   if (view === 'archive') {
     inTelegram && tg.BackButton.show();
@@ -876,6 +1292,10 @@ function draw() {
   if (view === 'next' || view === 'search') {
     inTelegram && tg.BackButton.show();
     return view === 'next' ? renderNext(app) : renderSearch(app);
+  }
+  if (view === 'content') {
+    inTelegram && tg.BackButton.show();
+    return renderPlan(app);
   }
   if (view === 'habits') {
     inTelegram && tg.BackButton.show();
@@ -896,6 +1316,7 @@ function draw() {
         h('button', { type: 'button', class: 'archive-btn', 'aria-label': 'Arxiv', html: ARCHIVE_ICON, on: { click: () => go('archive') } },
           allDoneToday > 0 && h('span', { class: 'dot' }, String(allDoneToday))),
         h('button', { type: 'button', class: 'archive-btn second', 'aria-label': 'Qidiruv', html: SEARCH_ICON, on: { click: openSearch } })),
+      planCard(),
       statsCard(),
       activityCard(),
       tipCard(),
@@ -999,14 +1420,20 @@ function openSheet(task, habit) {
     : { key: Math.random().toString(36).slice(2) + Date.now().toString(36), title: '', category: CATS[view] ? view : null,
         day: CATS[view] ? null : view === 'next' ? shift(today, 1) : today, time: null, repeat: habit ? 'daily' : null, priority: 'auto' };
   drawSheet(editing);
+  raise(editing ? null : 'title');
+}
+
+// Oynani ochadi; `focus` — yozish darrov boshlanadigan maydon.
+function raise(focus) {
+  document.getElementById('toast').classList.remove('show', 'act-on');  // Yozish maydonini yopib qolmasin.
   document.getElementById('overlay').classList.add('open');
   const sheet = document.getElementById('sheet');
   opener = document.activeElement;
   sheet.classList.add('open'); sheet.scrollTop = 0;
   // Oyna ochiq turganda orqadagi sahifa klaviatura va ekran o'quvchi uchun yopiq.
   document.getElementById('app').inert = document.getElementById('add').inert = true;
-  if (editing) sheet.focus({ preventScroll: true });
-  if (!editing) setTimeout(() => document.getElementById('title').focus(), 250);
+  if (!focus) sheet.focus({ preventScroll: true });
+  else setTimeout(() => { const el = document.getElementById(focus); el && el.focus(); }, 250);
 }
 
 function closeSheet() {
@@ -1125,11 +1552,11 @@ async function remove() {
 }
 
 /* ---------- ishga tushirish ---------- */
-document.getElementById('sheet').addEventListener('submit', save);
-document.getElementById('overlay').addEventListener('click', closeSheet);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('sheet').classList.contains('open')) closeSheet(); });
-document.getElementById('add').addEventListener('click', () => openSheet(null));
-inTelegram && tg.BackButton.onClick(() => document.getElementById('sheet').classList.contains('open') ? closeSheet() : go('home'));
+document.getElementById('sheet').addEventListener('submit', e => { e.preventDefault(); form.kind === 'content' ? submitContent() : form.kind === 'brand' ? submitBrand() : save(e); });
+document.getElementById('overlay').addEventListener('click', dismiss);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('sheet').classList.contains('open')) dismiss(); });
+document.getElementById('add').addEventListener('click', () => view === 'content' ? openContent(null) : openSheet(null));
+inTelegram && tg.BackButton.onClick(() => document.getElementById('sheet').classList.contains('open') ? dismiss() : go('home'));
 (function pullToRefresh() {
   const el = document.createElement('div');
   el.id = 'ptr';
@@ -1224,7 +1651,7 @@ async function logout() {
 }
 
 function start() {
-  if (location.hash === '#habits') view = 'habits';
+  if (['#habits', '#content'].includes(location.hash)) view = location.hash.slice(1);
   const saved = recall();
   if (saved) { accept(saved); render(); }
   api('/api/tasks').then(render).then(async () => {

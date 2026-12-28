@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
+import content
 import web
 from storage import TZ, Store, at_day, next_occurrence, now
 
@@ -22,6 +23,12 @@ TASKS = (('work', 'Haftalik hisobot', 0, None), ('personal', 'Shifokorga yozilis
          ('family', 'Kommunal to‘lovni qilish', 0, None), ('family', 'Onamga qo‘ng‘iroq qilish', 0, None),
          ('personal', 'Yangi film ko‘rish', 0, None), ('work', 'Taqdimotni tayyorlash', 1, None),
          ('career', 'Portfolio saytini yangilash', 3, None), ('family', 'Ijara to‘lovi', 5, 'm:5'))
+
+BRANDS = (('Instagram', '📸', 'pink', 12, 9), ('YouTube', '▶️', 'red', 4, 3), ('Podkast', '🎙', 'violet', 8, 4), ('Do‘kon', '🛍', 'teal', 15, 13))
+IDEAS = ((0, 'Kuniga 10 daqiqada til o‘rganish', '3 ta oddiy qoida va o‘z tajribam', 0, 'ready', 'https://docs.google.com/document/d/namuna'),
+         (1, 'Bir oy telefonsiz: nima o‘zgardi?', 'Boshida raqam bilan ilgak: kuniga 5 soat', 2, 'idea', None),
+         (0, 'Ertalabki tartibim', '', None, 'idea', None), (2, 'Mehmon: yosh tadbirkor', '5 ta savol tayyorlash', None, 'idea', None),
+         (3, 'Yangi kolleksiya sharhi', 'Oldin va keyin formatida', 1, 'ready', None))
 
 
 def on(day):
@@ -50,6 +57,20 @@ def fill(store):
     for i, (category, title, days, repeat) in enumerate(TASKS):
         day = next_occurrence(repeat, today, today) if repeat else today + timedelta(days=days)
         store.add(OWNER, category, title, day.isoformat(), None, 'task%d' % i, repeat)
+
+    # O'tgan oy boshidan beri yuritilayotgan kontent reja; ba'zi bo'limlar jadvaldan biroz ortda.
+    ids = []
+    for name, emoji, color, goal, posted in BRANDS:
+        ids.append(content.add_brand(store, OWNER, {'name': name, 'emoji': emoji, 'color': color, 'goal': goal}))
+        for n in range(posted):
+            day = today.replace(day=max(1, today.day * (n + 1) // (posted + 1)))
+            content.add(store, OWNER, {'title': '%s — %d-son' % (name, n + 1), 'brand': ids[-1], 'status': 'posted',
+                                       'posted': day.isoformat()}, 'demo%d:%d' % (ids[-1], n))
+    with store.db:
+        store.db.execute('UPDATE brands SET since=?', (start.isoformat(),))
+    for i, (brand, title, note, days, status, link) in enumerate(IDEAS):
+        content.add(store, OWNER, {'title': title, 'brand': ids[brand], 'note': note, 'status': status, 'link': link,
+                                   'day': None if days is None else (today + timedelta(days=days)).isoformat()}, 'idea%d' % i)
 
 
 def main():

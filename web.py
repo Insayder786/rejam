@@ -16,6 +16,7 @@ from http.cookies import SimpleCookie
 from urllib.parse import parse_qsl, quote, urlsplit
 
 import ai
+import content
 import habits
 import insights
 import steps
@@ -235,11 +236,17 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200 if alive else 503, {'ok': alive})
         elif url.path == '/api/tasks':
             self.api(lambda store, owner, body: None)
+        elif re.fullmatch(r'/api/content/\d+', url.path):
+            self.api(lambda store, owner, body: self.content_text(store, owner, int(url.path.rsplit('/', 1)[1])))
         else:
             self.reply(404, {'error': 'Topilmadi'})
 
     def do_POST(self):
         match = re.fullmatch(r'/api/tasks(?:/(\d+))?', urlsplit(self.path).path)
+        plan = re.fullmatch(r'/api/(content|brands)(?:/(\d+))?', urlsplit(self.path).path)
+        if plan:
+            action = self.content if plan[1] == 'content' else self.brand
+            return self.api(lambda store, owner, body: action(store, owner, int(plan[2]) if plan[2] else None, body), 150000)
         if self.path == '/login':
             return self.login()
         if self.path == '/api/logout':
@@ -257,10 +264,10 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.api(self.create)
 
-    def api(self, action):
+    def api(self, action, limit=10000):
         store = None
         try:
-            body = json.loads(self.read_body(10000) or b'{}')
+            body = json.loads(self.read_body(limit) or b'{}')
             if not isinstance(body, dict):
                 raise BadRequest('So‘rov noto‘g‘ri.')
             store = Store(self.store_path)
@@ -279,7 +286,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(401, {'error': 'Kirish uchun botdan havola oling.', 'bot': self.bot_username})
             if user is None or str(user) != owner:
                 return self.reply(403, {'error': 'Bu shaxsiy ilova. Uni bot ichidan oching.'})
-            action(store, int(owner), body)
+            answer = action(store, int(owner), body)
+            if answer is not None:
+                return self.reply(200, answer)
             more = dict(parse_qsl(urlsplit(self.path).query)).get('archive', '')
             archive = min(int(more), 20000) if more.isdigit() else ARCHIVE
             self.reply(200, {'today': now().date().isoformat(),
@@ -288,9 +297,10 @@ class Handler(BaseHTTPRequestHandler):
                              'stats': insights.report(store, int(owner), CATEGORIES),
                              'habits': habits.report(store, int(owner)),
                              'steps': steps.report(store, int(owner)) if steps.enabled() else None,
+                             'content': content.report(store, int(owner)),
                              'ai': ai.available(), 'coach': coach(store, now().date()),
                              'added': getattr(self, 'added', None), 'undo': getattr(self, 'undo', None)})
-        except BadRequest as exc:
+        except (BadRequest, content.Invalid) as exc:
             self.reply(400, {'error': str(exc)})
         except ValueError:
             self.reply(400, {'error': 'So‘rov noto‘g‘ri.'})
@@ -417,6 +427,50 @@ class Handler(BaseHTTPRequestHandler):
         category, title, day, reminder, repeat = parse_task(parsed)
         self.added = store.add(owner, category, title, day, reminder, 'ai:' + secrets.token_hex(6), repeat,
                                parsed.get('priority'), 'ai')
+
+    def content_text(self, store, owner, item_id):
+        row = content.get(store, owner, item_id)
+        if not row:
+            raise BadRequest('Kontent topilmadi. Ro‘yxatni yangilang.')
+        return {'body': row['body']}
+
+    def content(self, store, owner, item_id, body):
+        action = body.get('action')
+        if item_id is None:
+            # Tarmoq xatosida qayta yuborilgan kontent ikki marta saqlanmaydi.
+            self.added = content.add(store, owner, body, 'app:' + str(body.get('key') or secrets.token_hex(8))[:40])
+            return
+        if action == 'restore':
+            content.mark_deleted(store, 'contents', owner, item_id, False)
+            return
+        row = content.get(store, owner, item_id)
+        if not row:
+            raise BadRequest('Kontent topilmadi. Ro‘yxatni yangilang.')
+        if action in ('posted', 'undo'):
+            content.set_posted(store, owner, row, action == 'posted')
+        elif action == 'edit':
+            content.edit(store, owner, row, body)
+        elif action == 'delete':
+            content.mark_deleted(store, 'contents', owner, item_id, True)
+        else:
+            raise BadRequest('Noma’lum amal.')
+
+    def brand(self, store, owner, brand_id, body):
+        action = body.get('action')
+        if brand_id is None:
+            self.added = content.add_brand(store, owner, body)
+            return
+        if action == 'restore':
+            content.mark_deleted(store, 'brands', owner, brand_id, False)
+            return
+        if not content.brand(store, owner, brand_id):
+            raise BadRequest('Bo‘lim topilmadi. Sahifani yangilang.')
+        if action == 'edit':
+            content.edit_brand(store, owner, brand_id, body)
+        elif action == 'delete':
+            content.mark_deleted(store, 'brands', owner, brand_id, True)
+        else:
+            raise BadRequest('Noma’lum amal.')
 
     def create(self, store, owner, body):
         category, title, day, reminder, repeat = parse_task(body)

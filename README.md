@@ -29,6 +29,7 @@ Open the printed link in Chrome or Firefox. The demo database is temporary and d
 
 - **Fast capture.** Free text or a voice message; AI extracts category, date, time, repeat rule and priority. Without AI the bot falls back to a short guided dialogue.
 - **Reminders that persist.** On time, then after 2 and 6 hours, with snooze and quiet hours, delivered to Telegram and by Web Push.
+- **Content plan.** A section per brand or channel, each with a monthly target shown as a segmented ring. An idea holds a note, the script itself and a link, and moves from idea to ready to posted. Falling behind the monthly pace lowers the weekly score and triggers one midday reminder.
 - **Habits.** Daily, weekdays, every other day, weekly, chosen weekdays or monthly, with streaks, an 8-week heatmap and a growth chart.
 - **Daily rhythm.** A morning plan with three suggested priorities and an evening review, at hours you choose.
 - **Undo, search, upcoming view, archive** and read-only offline access.
@@ -56,6 +57,7 @@ flowchart LR
 | `web.py`, `webapp/` | HTTP API and the app itself (one page, no build step) |
 | `storage.py` | Schema, migrations, repeat rules, trash |
 | `ai.py`, `priority.py` | Gemini requests, answer validation, prioritisation |
+| `content.py` | Content plan: sections, monthly targets, pace |
 | `habits.py`, `insights.py`, `steps.py` | Habit statistics, weekly score, steps |
 | `webpush.py`, `backup.py`, `telegram_api.py` | Web Push encryption, backups, Telegram client |
 

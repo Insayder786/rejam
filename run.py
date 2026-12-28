@@ -120,6 +120,7 @@ def main():
         api.call('setMyCommands', commands=[
             {'command': 'start', 'description': 'Bosh menyu'},
             {'command': 'app', 'description': 'Ilovani ochish'},
+            {'command': 'kontent', 'description': 'Kontent reja: oylik limit va bugungi kontent'},
             {'command': 'odat', 'description': 'Doimiy ishlar: seriya va o‘sish grafigi'},
         ] + ([{'command': 'qadam', 'description': 'Qadamlar (Apple Health): bugun va sozlash'}] if steps.enabled() else []) + [
             {'command': 'natija', 'description': 'Natijalar: ball, seriya, grafik'},

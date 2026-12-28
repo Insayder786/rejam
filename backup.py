@@ -1,6 +1,6 @@
 """Zaxira: har kuni bazaning nusxasi serverda (oxirgi 7 kun), /zaxira buyrug'i bilan esa JSON fayl Telegramga.
 
-JSON ichida faqat vazifalar, kun yakunlari va qadamlar bor — kalitlar va seanslar kirmaydi.
+JSON ichida faqat vazifalar, kun yakunlari, qadamlar va kontent reja bor — kalitlar va seanslar kirmaydi.
 Tiklash (bot to'xtatilgan holda): python3 backup.py rejam-zaxira.json
 """
 import json
@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 KEEP = 7
-TABLES = ('tasks', 'days', 'steps')
+TABLES = ('tasks', 'days', 'steps', 'brands', 'contents')
 
 
 def daily(store, folder, day):
