@@ -446,8 +446,8 @@ class Handler(BaseHTTPRequestHandler):
         row = content.get(store, owner, item_id)
         if not row:
             raise BadRequest('Kontent topilmadi. Ro‘yxatni yangilang.')
-        if action in ('posted', 'undo'):
-            content.set_posted(store, owner, row, action == 'posted')
+        if action == 'move':
+            content.set_stage(store, owner, row, body.get('to'))
         elif action == 'edit':
             content.edit(store, owner, row, body)
         elif action == 'delete':

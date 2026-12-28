@@ -9,7 +9,8 @@ from datetime import date, datetime, timedelta
 
 from storage import TZ, now
 
-STATUSES = ('idea', 'ready', 'posted')
+# Bosqichlar: ssenariysi yozilyapti → syomkasi qilingan → chiqqan. Montaj alohida bosqich emas.
+STATUSES = ('script', 'shot', 'posted')
 COLORS = ('pink', 'red', 'violet', 'blue', 'green', 'amber', 'teal', 'slate')
 MONTHS = ('yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr')
 BRAND_FIELDS = ('name', 'emoji', 'color', 'goal')
@@ -65,8 +66,8 @@ def parse_item(store, owner, data):
         raise Invalid('Bo‘limni tanlang.')
     note = str(data.get('note') or '').strip()
     if len(note) > 3000:
-        raise Invalid('G‘oya 3000 belgidan oshmasin. Uzun matnni «Kontent matni»ga yozing.')
-    status = data.get('status') or 'idea'
+        raise Invalid('G‘oya 3000 belgidan oshmasin. Uzun matnni «Ssenariy»ga yozing.')
+    status = data.get('status') or 'script'
     if status not in STATUSES:
         raise Invalid('Holat noto‘g‘ri.')
     item = {'title': title, 'brand': data['brand'], 'note': note, 'link': parse_link(data.get('link')),
@@ -153,12 +154,13 @@ def edit(store, owner, row, data):
                                        posted, item.get('body', row['body']), owner, row['id']))
 
 
-def set_posted(store, owner, row, posted):
-    """Bir bosishda «chiqdi» yoki ortga. Ikki marta bosilsa ham chiqqan vaqti o'zgarmaydi."""
+def set_stage(store, owner, row, status):
+    """Bir bosishda boshqa bosqichga. Ikki marta bosilsa ham chiqqan vaqti o'zgarmaydi."""
+    if status not in STATUSES:
+        raise Invalid('Holat noto‘g‘ri.')
     with store.db:
         store.db.execute('UPDATE contents SET status=?, posted_at=? WHERE owner=? AND id=?',
-                         ('posted' if posted else 'ready', (row['posted_at'] or now().isoformat()) if posted else None,
-                          owner, row['id']))
+                         (status, (row['posted_at'] or now().isoformat()) if status == 'posted' else None, owner, row['id']))
 
 
 def posted_days(store, owner):
@@ -237,7 +239,8 @@ def lines(store, owner, today):
     out = []
     for r in due(store, owner, today)[:6]:
         b = names[r['brand']]
-        out.append('🎬 %s — %s %s%s' % (r['title'][:80], b['emoji'], b['name'], ' (kechikdi)' if r['day'] < today.isoformat() else ''))
+        out.append('🎬 %s — %s %s · %s%s' % (r['title'][:80], b['emoji'], b['name'], 'syomkasi tayyor' if r['status'] == 'shot' else 'syomka qilinmagan',
+                                            ' (kechikdi)' if r['day'] < today.isoformat() else ''))
     if behind_line(p):
         out.append(behind_line(p))
     return out
@@ -253,6 +256,7 @@ def text(store, owner, today=None):
         full = round(10 * min(1, b['posted'] / b['goal']))
         out.append('%s %s\n%s %d/%d%s' % (b['emoji'], b['name'], '▰' * full + '▱' * (10 - full), b['posted'], b['goal'],
                                           ' · ⚠️ %d ta ortda' % b['behind'] if b['behind'] else ' ✅'))
-    ideas = len(open_items(store, owner))
-    out.append('\n💡 Zaxirada %d ta g‘oya bor' % ideas if ideas else '\n💡 G‘oyalar tugagan — bugun bittasini yozib qo‘ying')
+    stages = [r['status'] for r in open_items(store, owner)]
+    out.append('\n📝 Ssenariy: %d ta · 🎥 Syomka: %d ta' % (stages.count('script'), stages.count('shot')) if stages
+               else '\n📝 Ssenariylar tugagan — bugun bitta mavzu yozib qo‘ying')
     return '\n'.join(out)

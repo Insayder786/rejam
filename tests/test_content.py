@@ -7,6 +7,7 @@ from unittest import mock
 
 import test_web
 
+import ai
 import backup
 import content
 import insights
@@ -110,13 +111,28 @@ class PlanTests(unittest.TestCase):
         with at('2026-06-16T10:00'):
             brand = self.brand()
             item = self.item(brand, day='2026-06-20')
-            content.set_posted(self.store, OWNER, content.get(self.store, OWNER, item), True)
+            content.set_stage(self.store, OWNER, content.get(self.store, OWNER, item), 'posted')
         with at('2026-06-17T10:00'):
-            content.set_posted(self.store, OWNER, content.get(self.store, OWNER, item), True)
+            content.set_stage(self.store, OWNER, content.get(self.store, OWNER, item), 'posted')
             row = content.get(self.store, OWNER, item)
             self.assertEqual((row['posted_at'][:10], row['day']), ('2026-06-16', '2026-06-20'))
             with self.assertRaises(content.Invalid):
                 self.item(brand, status='posted', posted='2026-06-18')
+
+    def test_old_stages_become_script(self):
+        with at('2026-06-16T10:00'):
+            brand = self.brand()
+            old, ready, posted = self.item(brand), self.item(brand), self.item(brand, status='posted')
+        with self.store.db:
+            self.store.db.execute("UPDATE contents SET status='idea' WHERE id=?", (old,))
+            self.store.db.execute("UPDATE contents SET status='ready' WHERE id=?", (ready,))
+        again = Store(Path(self.temp.name) / 't.sqlite3')
+        self.assertEqual([content.get(again, OWNER, i)['status'] for i in (old, ready, posted)], ['script', 'script', 'posted'])
+        again.db.close()
+
+    def test_ai_text_hides_internal_ids(self):
+        self.assertEqual(ai.no_ids('Hisobotni (id: 154) bajaring, keyin (id=3, 4) ni.'), 'Hisobotni bajaring, keyin ni.')
+        self.assertEqual(ai.no_ids('Ideal kun (2 ta ish)'), 'Ideal kun (2 ta ish)')
 
     def test_backup_carries_content(self):
         with at('2026-06-16T10:00'):
@@ -143,8 +159,13 @@ class PlanTests(unittest.TestCase):
             bot.content_nudge(content.now())
             bot.content_nudge(content.now())
         self.assertEqual(len(api.sent), 1)
-        self.assertIn('cdone:%d' % item, json.dumps(api.sent[0][1]))
+        self.assertIn('cshot:%d' % item, json.dumps(api.sent[0][1]))
         with at('2026-06-16T12:05'):
+            # Bosqichma-bosqich: bitta bosishda «chiqdi» bo'lib ketmaydi.
+            self.assertIn('Syomka', bot.callback(OWNER, 'cshot:%d' % item))
+            self.assertIn('allaqachon', bot.callback(OWNER, 'cshot:%d' % item))
+            self.assertEqual(content.get(self.store, OWNER, item)['status'], 'shot')
+            self.assertIn('cdone:%d' % item, json.dumps(bot.content_buttons(OWNER, content.now().date())))
             self.assertIn('2/1', bot.callback(OWNER, 'cdone:%d' % item))
             self.assertIn('allaqachon', bot.callback(OWNER, 'cdone:%d' % item))
 
@@ -198,10 +219,13 @@ class ApiTests(unittest.TestCase):
         path = '/api/content/%d' % first
         self.assertEqual(self.ok(path), {'body': 'm' * 15000})
         # Matn yuborilmasa, saqlangani o'chib ketmaydi.
-        self.ok(path, {'action': 'edit', 'title': 'Yangi', 'brand': brand, 'status': 'ready'})
+        self.ok(path, {'action': 'edit', 'title': 'Yangi', 'brand': brand, 'status': 'shot'})
         self.assertEqual(len(self.ok(path)['body']), 15000)
-        self.assertEqual(self.ok(path, {'action': 'posted'})['content']['posted'], 1)
-        self.assertEqual(self.ok(path, {'action': 'undo'})['content']['posted'], 0)
+        self.assertEqual(self.ok(path, {'action': 'move', 'to': 'posted'})['content']['posted'], 1)
+        back = self.ok(path, {'action': 'move', 'to': 'shot'})['content']
+        self.assertEqual((back['posted'], back['items'][0]['status'], back['items'][0]['posted']), (0, 'shot', None))
+        self.assertEqual(self.call(path, {'action': 'move', 'to': 'zz'})[0], 400)
+        self.assertEqual(self.call(path, {'action': 'move'})[0], 400)
         self.assertEqual(self.ok(path, {'action': 'delete'})['content']['items'], [])
         self.assertEqual(len(self.ok(path, {'action': 'restore'})['content']['items']), 1)
         self.assertEqual(self.ok('/api/brands/%d' % brand, {'action': 'delete'})['content']['items'], [])

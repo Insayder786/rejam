@@ -233,6 +233,11 @@ FOCUS_SCHEMA = {
 }
 
 
+def no_ids(text):
+    """AI ba'zan vazifaning ichki raqamini ham yozib yuboradi («(id: 154)») — foydalanuvchiga keraksiz."""
+    return re.sub(r'\s*[(\[]\s*id\s*[:=№]?\s*\d+(?:\s*,\s*(?:id\s*[:=]?\s*)?\d+)*\s*[)\]]', '', str(text or ''), flags=re.I).strip()
+
+
 def plan_day(rows, today, stats):
     """Ertalab: bugungi ishlardan eng muhim 1–3 tasi va bitta qisqa ruhlantiruvchi gap."""
     if not rows:
@@ -248,7 +253,7 @@ def plan_day(rows, today, stats):
         return None
     ids = {r['id'] for r in rows}
     focus = [i for i in data.get('focus', []) if i in ids][:3]
-    message = str(data.get('message') or '').strip()[:400]
+    message = no_ids(data.get('message'))[:400]
     return {'focus': focus, 'message': message} if focus or message else None
 
 
@@ -270,7 +275,7 @@ def evening_advice(done, left, tomorrow, stats, today):
         stats.get('score'), stats.get('trend'), week, stats.get('streak'), stats.get('overdue'),
         ', '.join('%s: %d bajarildi, %d ochiq' % (c['key'], c['done'], c['open']) for c in stats['categories']))
     data = ask(system, prompt, ADVICE_SCHEMA)
-    advice = str((data or {}).get('advice') or '').strip()
+    advice = no_ids((data or {}).get('advice'))
     return advice[:600] or None
 
 

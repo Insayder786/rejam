@@ -294,20 +294,28 @@
   .story.on .nm { color: var(--c1); color: color-mix(in srgb, var(--c1) 60%, var(--text)); }
   .seg-new { animation: segpop .7s cubic-bezier(.2,1.6,.4,1); transform-origin: center; }
   @keyframes segpop { 0% { stroke-width: 0; } 60% { stroke-width: 9; } }
-  .ct-next { border-top: 1px solid var(--line); }
-  .ct-cta { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; font-size: 15px; }
-  .ct-cta span:nth-child(2) { flex: 1; }
-  .ct-cta i { font-style: normal; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .stages { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); margin-bottom: -4px; }
+  .stage { display: flex; align-items: center; gap: 10px; padding: 12px 14px; min-height: 68px; text-align: left; min-width: 0; }
+  .stage + .stage { border-left: 1px solid var(--line); }
+  .stage:active { background: color-mix(in srgb, var(--hint) 10%, transparent); }
+  .stage .n { font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .stage .t { min-width: 0; font-weight: 600; font-size: 15px; line-height: 1.25; }
+  .stage .t small { display: block; font-weight: 400; font-size: 12px; color: var(--hint); }
+  .stage .t small.late { color: var(--danger); font-weight: 600; }
   .citem { display: flex; align-items: flex-start; gap: 12px; padding: 12px 6px 12px 14px; position: relative; }
   .citem + .citem::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; border-top: 1px solid var(--line); }
-  .citem .check { border-color: var(--c1); }
-  .citem.done .check { background: var(--c1); }
-  .citem.done .check svg { opacity: 1; }
+  .citem .em { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; background: color-mix(in srgb, var(--c1) 16%, transparent); }
+  .citem.moving { opacity: .35; transform: translateX(28px); transition: opacity .3s, transform .3s; }
+  .step { display: inline-flex; align-items: center; min-height: 40px; margin: 10px 0 2px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    background: color-mix(in srgb, var(--c1) 13%, transparent); color: var(--c1); color: color-mix(in srgb, var(--c1) 62%, var(--text)); }
+  .cmain { flex: 1; min-width: 0; }
+  .cmain .body { display: block; width: 100%; }
   .citem .title { font-weight: 600; }
   .citem .note { color: var(--hint); font-size: 14px; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
   .golink { flex: none; width: 44px; height: 44px; margin: -6px 0; border-radius: 12px; display: grid; place-items: center; color: var(--accent); text-decoration: none; }
   .golink svg { width: 20px; height: 20px; }
   .seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: color-mix(in srgb, var(--hint) 14%, transparent); border-radius: 14px; padding: 4px; margin: 16px 0 10px; }
+  .seg3.two { grid-template-columns: 1fr 1fr; margin-top: 0; }
   .seg3 button { height: 40px; border-radius: 11px; font-size: 14px; color: var(--hint); }
   .seg3 button.on { background: color-mix(in srgb, var(--hint) 12%, var(--card)); color: var(--text); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
   .plan { padding: 14px; margin-top: 10px; }
@@ -716,9 +724,14 @@ const TINTS = { pink: ['#d62976', '#ff8a3c'], red: ['#d92d20', '#ff7a59'], viole
   green: ['#15803d', '#7ddc4a'], amber: ['#b45309', '#facc15'], teal: ['#0f766e', '#2dd4bf'], slate: ['#475569', '#94a3b8'] };
 const tint = b => ({ '--c1': TINTS[b.color][0], '--c2': TINTS[b.color][1] });
 const EMOJIS = ['📸', '▶️', '🎬', '🎙', '👤', '🧱', '💼', '📚', '✈️', '🍽', '🏋️', '💡', '🎵', '🛍', '📰', '❤️'];
-const STAGES = { idea: ['💡', 'G‘oya'], ready: ['🎬', 'Tayyor'], posted: ['✅', 'Chiqdi'] };
+const STAGES = { script: ['📝', 'Ssenariy'], shot: ['🎥', 'Syomka'], posted: ['✅', 'Chiqdi'] };
+// Har bosqichdagi yagona tugma — keyingi bosqich. Sakrab o'tish faqat kontent oynasida, ataylab tanlansa.
+const NEXT_STAGE = { script: ['shot', '🎥 Syomka bo‘ldi'], shot: ['posted', '✅ Chiqdi'] };
+const NO_ITEMS = { script: 'Ssenariy yo‘q. Miyangizga kelgan mavzuni shu zahoti yozib qo‘ying — sarlavhaning o‘zi yetadi.',
+  shot: 'Syomkasi tayyor kontent yo‘q. Ssenariyni suratga olgach «🎥 Syomka bo‘ldi» ni bosing — shu yerga o‘tadi.',
+  posted: 'Hali kontent chiqmagan. Birinchisi chiqqach, aylana to‘la boshlaydi!' };
 const LINK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.4 6"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.2-1.3"/></svg>';
-let plan = null, planBrand = null, planTab = 'idea', fresh = null;
+let plan = null, planBrand = null, planTab = 'script', stageTab = 'script', fresh = null;
 const brandOf = id => plan && plan.brands.find(b => b.id === id);
 const waiting = () => plan.items.filter(i => i.status !== 'posted');
 
@@ -755,33 +768,38 @@ function stories(pick) {
 function openPlan(brand) {
   planBrand = brand || null;
   const mine = waiting().filter(i => !planBrand || i.brand === planBrand);
-  planTab = mine.some(i => i.status === 'ready') && !mine.some(i => i.status === 'idea') ? 'ready' : 'idea';
+  planTab = mine.some(i => i.status === 'shot') && !mine.some(i => i.status === 'script') ? 'shot' : 'script';
   go('content');
 }
 
 const planStart = () => h('div', { class: 'habit-empty' }, 'Har bir blog yoki brend uchun oylik limit qo‘ying, g‘oyalarni shu yerda yig‘ing.',
   h('br'), h('button', { type: 'button', on: { click: () => openBrand(null) } }, '＋ Birinchi bo‘limni qo‘shish'));
 
-// Bosh sahifaning eng tepasida: oy holati bir qarashda va bugungi bitta qadam.
+// Bosh sahifaning eng tepasida: oy holati va har bosqichda nechta mavzu turgani. Batafsili — ichida.
 function planCard() {
   if (!plan) return null;
   if (!plan.brands.length) return h('div', { class: 'ct' }, h('div', { class: 'ct-head' }, h('b', null, '🎬 Kontent reja')), planStart());
-  const due = waiting().filter(i => i.day && i.day <= today).sort(byDay);
-  const ahead = waiting().filter(i => i.day && i.day > today).sort(byDay)[0];
-  const worst = plan.brands.filter(b => b.behind).sort((a, b) => b.behind - a.behind)[0];
-  const line = (icon, text, act, fn) => h('button', { type: 'button', class: 'ct-cta', on: { click: fn } }, h('span', null, icon), h('span', null, text), h('i', null, act));
-  let next;
-  if (due.length) next = [...due.slice(0, 2).map(i => contentRow(i, true)),
-    due.length > 2 && line('📌', 'Yana ' + (due.length - 2) + ' ta kontent kutyapti', 'Ko‘rish ›', () => openPlan(null))];
-  else if (worst) next = line('⚡️', worst.name + ' — ' + worst.behind + ' ta ortda. Bugun bittasini chiqaring!', 'Tanlash ›', () => openPlan(worst.id));
-  else if (plan.brands.every(b => !b.left)) next = line('🏆', 'Oylik reja to‘liq bajarildi. Barakalla!', 'Ko‘rish ›', () => openPlan(null));
-  else if (ahead) next = line('✅', 'Jadvaldasiz. Keyingisi: ' + ahead.title + ' · ' + dayLabel(ahead).toLowerCase(), 'Ochish ›', () => openContent(ahead));
-  else next = line('💡', waiting().length ? 'Jadvaldasiz. ' + waiting().length + ' ta g‘oya kutyapti — biriga kun belgilang' : 'G‘oyalar bo‘sh. Bittasini hozir yozib qo‘ying', waiting().length ? 'Tanlash ›' : 'Yozish ›',
-    () => waiting().length ? openPlan(null) : openContent(null));
+  const tile = (key, hint) => {
+    const items = plan.items.filter(i => i.status === key), late = items.filter(i => i.day && i.day < today).length, now = items.filter(i => i.day === today).length;
+    return h('button', { type: 'button', class: 'stage', on: { click: () => { stageTab = key; go('stage'); } } },
+      h('span', { class: 'n' }, String(items.length)),
+      h('span', { class: 't' }, STAGES[key].join(' '), h('small', { class: late ? 'late' : '' }, late ? late + ' tasi kechikdi' : now ? now + ' tasi bugunga' : hint)));
+  };
   return h('div', { class: 'ct' },
     h('button', { type: 'button', class: 'ct-head', on: { click: () => openPlan(null) } },
       h('b', null, '🎬 Kontent', h('small', null, plan.month + ' · ' + plan.posted + '/' + plan.goal)), h('span', null, 'Reja ›')),
-    stories(false), h('div', { class: 'ct-next' }, next));
+    stories(false), h('div', { class: 'stages' }, tile('script', 'syomka kutyapti'), tile('shot', 'chiqishga tayyor')));
+}
+
+// Bosqich ichi: umumiy hisobsiz, faqat mavzular.
+function renderStage(app) {
+  if (!inTelegram) app.append(h('button', { type: 'button', class: 'back', on: { click: () => go('home') } }, '‹ Orqaga'));
+  app.append(h('header', null, h('div', { class: 'date' }, 'Kontent'), h('h1', null, STAGES[stageTab].join(' '))));
+  if (!plan) return app.append(listCard([], false, 'Kontent reja yuklanmadi.'));
+  const of = key => plan.items.filter(i => i.status === key), items = of(stageTab);
+  append(app, h('div', { class: 'seg3 two', role: 'group', 'aria-label': 'Bosqich' }, Object.keys(NEXT_STAGE).map(key =>
+      h('button', { type: 'button', class: stageTab === key ? 'on' : '', 'aria-pressed': String(stageTab === key), on: { click: () => { stageTab = key; render(); } } }, STAGES[key].join(' ') + ' ' + of(key).length))),
+    h('div', { class: 'card' }, items.length ? items.map(i => contentRow(i, true)) : h('div', { class: 'empty' }, NO_ITEMS[stageTab])));
 }
 
 function goLink(url, cls, inner) {
@@ -789,18 +807,19 @@ function goLink(url, cls, inner) {
     on: { click: e => { if (inTelegram && tg.openLink) { e.preventDefault(); tg.openLink(url); } } } }, inner));
 }
 
-function contentRow(item, home) {
-  const b = brandOf(item.brand), done = item.status === 'posted', late = !done && item.day && item.day < today;
-  const row = h('div', { class: 'citem' + (done ? ' done' : ''), style: tint(b) },
-    h('button', { type: 'button', class: 'check', 'aria-label': done ? 'Chiqmagan deb belgilash' : 'Chiqdi deb belgilash', html: CHECK, on: { click: () => postItem(item, row) } }),
-    h('button', { type: 'button', class: 'body', on: { click: () => openContent(item) } },
-      h('div', { class: 'title' }, item.title),
-      !home && item.note && h('div', { class: 'note' }, item.note),
-      h('div', { class: 'meta' },
-        (home || !planBrand) && h('span', null, b.emoji + ' ' + b.name),
-        done ? h('span', null, '✅ ' + dayLabel({ day: item.posted })) : item.day && h('span', { class: late ? 'late' : '' }, (late ? 'Kechikdi · ' : '📅 ') + dayLabel(item)),
-        home && item.status === 'idea' && h('span', null, '💡 hali g‘oya'),
-        !home && item.text && h('span', null, '📝 matni bor'))),
+function contentRow(item, named) {
+  const b = brandOf(item.brand), done = item.status === 'posted', late = !done && item.day && item.day < today, next = NEXT_STAGE[item.status];
+  const row = h('div', { class: 'citem', style: tint(b) },
+    h('div', { class: 'em', 'aria-hidden': 'true' }, b.emoji),
+    h('div', { class: 'cmain' },
+      h('button', { type: 'button', class: 'body', on: { click: () => openContent(item) } },
+        h('div', { class: 'title' }, item.title),
+        item.note && h('div', { class: 'note' }, item.note),
+        h('div', { class: 'meta' },
+          (named || !planBrand) && h('span', null, b.name),
+          done ? h('span', null, '✅ ' + dayLabel({ day: item.posted })) : item.day && h('span', { class: late ? 'late' : '' }, (late ? 'Kechikdi · ' : '📅 ') + dayLabel(item)),
+          item.text && h('span', null, '✍️ yozilgan'))),
+      next && h('button', { type: 'button', class: 'step', 'aria-label': next[1] + ': ' + item.title, on: { click: () => moveItem(item, next[0], row) } }, next[1])),
     item.link && goLink(item.link, 'golink', { html: LINK_ICON }));
   return row;
 }
@@ -821,17 +840,19 @@ function praise(id) {
   return !b ? 'Chiqdi 🎉' : b.posted === b.goal ? '🏆 ' + b.name + ': oylik limit bajarildi!' : '🎉 ' + b.name + ': ' + b.posted + '/' + b.goal + (b.left ? ' — yana ' + b.left + ' ta' : '');
 }
 
-async function postItem(item, row) {
+async function moveItem(item, to, row) {
   if (row.dataset.busy) return;
   row.dataset.busy = 1;
-  const posting = item.status !== 'posted';
-  row.classList.toggle('done', posting); haptic(posting ? 'ok' : 'tap');
-  if (posting) confetti(row.querySelector('.check'));
+  const posting = to === 'posted', from = item.status, path = '/api/content/' + item.id;
+  haptic(posting ? 'ok' : 'tap');
+  if (posting) confetti(row.querySelector('.step'));
+  row.classList.add('moving');
   try {
-    await api('/api/content/' + item.id, { action: posting ? 'posted' : 'undo' });
-    if (posting) { fresh = item.brand; toast(praise(item.brand), () => api('/api/content/' + item.id, { action: 'undo' })); }
-    setTimeout(() => { render(); fresh = null; }, posting ? 550 : 0);
-  } catch (e) { delete row.dataset.busy; row.classList.toggle('done', !posting); toast(e.message); }
+    await api(path, { action: 'move', to });
+    if (posting) fresh = item.brand;
+    toast(posting ? praise(item.brand) : '🎥 «Syomka»ga o‘tdi. Endi chiqarish qoldi', () => api(path, { action: 'move', to: from }));
+    setTimeout(() => { render(); fresh = null; }, 320);
+  } catch (e) { delete row.dataset.busy; row.classList.remove('moving'); toast(e.message); }
 }
 
 function planSummary() {
@@ -864,9 +885,8 @@ function renderPlan(app) {
   append(app, h('div', { class: 'ct' }, stories(true)), planSummary(),
     h('div', { class: 'seg3', role: 'group', 'aria-label': 'Holati' }, Object.entries(STAGES).map(([key, [e, n]]) =>
       h('button', { type: 'button', class: planTab === key ? 'on' : '', 'aria-pressed': String(planTab === key), on: { click: () => { planTab = key; render(); } } }, e + ' ' + n + ' ' + of(key).length))));
-  const items = of(planTab), empty = { idea: 'G‘oya yo‘q. Miyangizga kelganini shu zahoti yozib qo‘ying — sarlavhaning o‘zi yetadi.',
-    ready: 'Tayyor kontent yo‘q. G‘oyani ochib, matnini yoki linkini qo‘shing va «Tayyor» deb belgilang.', posted: 'Hali kontent chiqmagan. Birinchisini belgilang — aylana to‘la boshlaydi!' }[planTab];
-  if (!items.length) return app.append(h('div', { class: 'card' }, h('div', { class: 'empty' }, empty)));
+  const items = of(planTab);
+  if (!items.length) return app.append(h('div', { class: 'card' }, h('div', { class: 'empty' }, NO_ITEMS[planTab])));
   if (planTab !== 'posted') return app.append(h('div', { class: 'card' }, items.map(i => contentRow(i))));
   for (const month of [...new Set(items.map(i => i.posted.slice(0, 7)))]) {
     const part = items.filter(i => i.posted.slice(0, 7) === month);
@@ -889,7 +909,7 @@ function openContent(item) {
   const mine = form = item
     ? { kind: 'content', id: item.id, title: item.title, brand: item.brand, note: item.note, link: item.link || '', day: item.day, status: item.status, posted: item.posted, body: item.text ? null : '', text: item.text }
     : { kind: 'content', key: Math.random().toString(36).slice(2) + Date.now().toString(36), title: '', brand: planBrand && view === 'content' ? planBrand : plan.brands.length === 1 ? plan.brands[0].id : null,
-        note: '', link: '', day: null, status: 'idea', posted: null, body: '' };
+        note: '', link: '', day: null, status: 'script', posted: null, body: '' };
   drawContent(); before = snapshot(); raise(item ? null : 'c-title');
   if (item && item.text) request('/api/content/' + item.id).then(d => {
     if (form !== mine) return;
@@ -916,15 +936,15 @@ function drawContent() {
     h('label', { class: 'label', for: 'c-note', style: { display: 'block' } }, '💡 G‘oyasi'),
     area('c-note', 'note', { maxlength: 3000, placeholder: 'Izoh: asosiy fikr, ilgak, misol…' }),
     form.text || form.body || form.wide
-      ? [h('label', { class: 'label', for: 'c-body', style: { display: 'block' } }, '✍️ Kontent matni'),
-        area('c-body', 'body', { class: 'bodytext', maxlength: 20000, disabled: form.body == null, placeholder: form.body == null ? (form.failed ? 'Matn yuklanmadi. Internetni tekshirib, qayta oching.' : 'Yuklanmoqda…') : 'Ssenariy yoki post matnini shu yerga yozing' })]
-      : h('button', { type: 'button', class: 'ai-btn', on: { click: () => { form.wide = true; drawContent(); document.getElementById('c-body').focus(); } } }, '✍️ Kontentning o‘zini yozish'),
+      ? [h('label', { class: 'label', for: 'c-body', style: { display: 'block' } }, '✍️ Ssenariy'),
+        area('c-body', 'body', { class: 'bodytext', maxlength: 20000, disabled: form.body == null, placeholder: form.body == null ? (form.failed ? 'Matn yuklanmadi. Internetni tekshirib, qayta oching.' : 'Yuklanmoqda…') : 'Ssenariy matnini shu yerga yozing' })]
+      : h('button', { type: 'button', class: 'ai-btn', on: { click: () => { form.wide = true; drawContent(); document.getElementById('c-body').focus(); } } }, '✍️ Ssenariysini yozish'),
     h('label', { class: 'label', for: 'c-link', style: { display: 'block' } }, '🔗 Link (Google Docs, Drive, referens…)'),
     h('div', { class: 'linkrow' },
       h('input', { class: 'inp', id: 'c-link', type: 'url', inputmode: 'url', maxlength: 2000, autocapitalize: 'off', placeholder: 'https://',
         on: { input: e => { form.link = e.target.value; }, change: () => { let v = form.link.trim(); if (v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; form.link = v; drawContent(); } } }),
       url && goLink(url, '', {})),
-    h('div', { class: 'label' }, 'Holati'),
+    h('div', { class: 'label' }, 'Bosqichi'),
     h('div', { class: 'chips' }, Object.entries(STAGES).map(([k, [e, n]]) => chip(e + '\u2002' + n, form.status === k, () => { form.status = k; if (k === 'posted') form.posted = form.posted || today; }))),
     h('div', { class: 'label' }, posted ? 'Qachon chiqdi?' : 'Qachon chiqadi?'),
     h('div', { class: 'chips' },
@@ -965,9 +985,10 @@ async function submitContent() {
   try {
     await saveContent();
     if (view === 'content') { planTab = form.status; if (planBrand) planBrand = brand; }
+    if (view === 'stage' && form.status !== 'posted') stageTab = form.status;
     if (cheer) { confetti(btn); fresh = brand; }
     haptic('ok'); closeSheet(); render(); fresh = null;
-    toast(cheer ? praise(brand) : isNew ? 'G‘oya saqlandi 💡' : 'Saqlandi');
+    toast(cheer ? praise(brand) : isNew ? 'Mavzu saqlandi 📝' : 'Saqlandi');
   } catch (e) { btn.disabled = false; toast(e.message); }
 }
 
@@ -1278,8 +1299,8 @@ function draw() {
   const open = tasks.filter(t => !t.done);
   const d = asDate(today);
   app.replaceChildren();
-  document.getElementById('add').hidden = ['archive', 'stats', 'search'].includes(view) || (view === 'content' && !(plan && plan.brands.length));
-  document.getElementById('add').textContent = view === 'habits' ? '＋ Doimiy ish qo‘shish' : view === 'content' ? '＋ G‘oya qo‘shish' : '＋ Vazifa qo‘shish';
+  document.getElementById('add').hidden = ['archive', 'stats', 'search'].includes(view) || (['content', 'stage'].includes(view) && !(plan && plan.brands.length));
+  document.getElementById('add').textContent = view === 'habits' ? '＋ Doimiy ish qo‘shish' : ['content', 'stage'].includes(view) ? '＋ G‘oya qo‘shish' : '＋ Vazifa qo‘shish';
 
   if (view === 'archive') {
     inTelegram && tg.BackButton.show();
@@ -1293,9 +1314,9 @@ function draw() {
     inTelegram && tg.BackButton.show();
     return view === 'next' ? renderNext(app) : renderSearch(app);
   }
-  if (view === 'content') {
+  if (view === 'content' || view === 'stage') {
     inTelegram && tg.BackButton.show();
-    return renderPlan(app);
+    return view === 'content' ? renderPlan(app) : renderStage(app);
   }
   if (view === 'habits') {
     inTelegram && tg.BackButton.show();
@@ -1555,7 +1576,7 @@ async function remove() {
 document.getElementById('sheet').addEventListener('submit', e => { e.preventDefault(); form.kind === 'content' ? submitContent() : form.kind === 'brand' ? submitBrand() : save(e); });
 document.getElementById('overlay').addEventListener('click', dismiss);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('sheet').classList.contains('open')) dismiss(); });
-document.getElementById('add').addEventListener('click', () => view === 'content' ? openContent(null) : openSheet(null));
+document.getElementById('add').addEventListener('click', () => ['content', 'stage'].includes(view) ? openContent(null) : openSheet(null));
 inTelegram && tg.BackButton.onClick(() => document.getElementById('sheet').classList.contains('open') ? dismiss() : go('home'));
 (function pullToRefresh() {
   const el = document.createElement('div');

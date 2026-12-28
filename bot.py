@@ -509,12 +509,18 @@ class Bot:
             self.habits(owner)
             streak = next((h['streak'] for h in habits.report(self.store, owner)['items'] if h['id'] == row['id']), 0)
             return 'Bajarildi ✅' + (' 🔥 %d ketma-ket!' % streak if streak >= 2 else '')
-        elif len(parts) == 2 and parts[0] == 'cdone' and parts[1].isdigit():
+        elif len(parts) == 2 and parts[0] in ('cshot', 'cdone') and parts[1].isdigit():
             row = content.get(self.store, owner, int(parts[1]))
             self.drop_button(owner, data)
             if not row or row['status'] == 'posted':
                 return 'Bu kontent allaqachon chiqqan ✅' if row else 'Bu kontent o‘chirilgan'
-            content.set_posted(self.store, owner, row, True)
+            # Bosqich sakrab o'tilmaydi: avval syomka, keyin chiqdi.
+            if row['status'] == 'script':
+                content.set_stage(self.store, owner, row, 'shot')
+                return '🎥 Syomka bo‘ldi! Endi chiqarish qoldi'
+            if parts[0] == 'cshot':
+                return 'Syomkasi allaqachon qilingan ✅'
+            content.set_stage(self.store, owner, row, 'posted')
             b = next(b for b in content.pace(self.store, owner)['brands'] if b['id'] == row['brand'])
             return '🎉 Chiqdi! %s %s: %d/%d' % (b['emoji'], b['name'], b['posted'], b['goal'])
         elif len(parts) == 2 and parts[0] in ('qdone', 'qtom', 'qsnz') and parts[1].isdigit():
@@ -598,7 +604,9 @@ class Bot:
         self.show(owner, habits.text(data), {'inline_keyboard': rows} if rows else None)
 
     def content_buttons(self, owner, today):
-        return [[('🎬 Chiqdi: ' + brief(r['title'], 34), 'cdone:%d' % r['id'])] for r in content.due(self.store, owner, today)[:5]]
+        return [[('✅ Chiqdi: ' + brief(r['title'], 34), 'cdone:%d' % r['id']) if r['status'] == 'shot'
+                 else ('🎥 Syomka bo‘ldi: ' + brief(r['title'], 28), 'cshot:%d' % r['id'])]
+                for r in content.due(self.store, owner, today)[:5]]
 
     def content(self, owner):
         rows = keyboard(self.content_buttons(owner, now().date()))['inline_keyboard']

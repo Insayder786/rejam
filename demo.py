@@ -25,10 +25,10 @@ TASKS = (('work', 'Haftalik hisobot', 0, None), ('personal', 'Shifokorga yozilis
          ('career', 'Portfolio saytini yangilash', 3, None), ('family', 'Ijara to‘lovi', 5, 'm:5'))
 
 BRANDS = (('Instagram', '📸', 'pink', 12, 9), ('YouTube', '▶️', 'red', 4, 3), ('Podkast', '🎙', 'violet', 8, 4), ('Do‘kon', '🛍', 'teal', 15, 13))
-IDEAS = ((0, 'Kuniga 10 daqiqada til o‘rganish', '3 ta oddiy qoida va o‘z tajribam', 0, 'ready', 'https://docs.google.com/document/d/namuna'),
-         (1, 'Bir oy telefonsiz: nima o‘zgardi?', 'Boshida raqam bilan ilgak: kuniga 5 soat', 2, 'idea', None),
-         (0, 'Ertalabki tartibim', '', None, 'idea', None), (2, 'Mehmon: yosh tadbirkor', '5 ta savol tayyorlash', None, 'idea', None),
-         (3, 'Yangi kolleksiya sharhi', 'Oldin va keyin formatida', 1, 'ready', None))
+IDEAS = ((0, 'Kuniga 10 daqiqada til o‘rganish', '3 ta oddiy qoida va o‘z tajribam', 0, 'shot', 'https://docs.google.com/document/d/namuna'),
+         (1, 'Bir oy telefonsiz: nima o‘zgardi?', 'Boshida raqam bilan ilgak: kuniga 5 soat', 2, 'script', None),
+         (0, 'Ertalabki tartibim', '', None, 'script', None), (2, 'Mehmon: yosh tadbirkor', '5 ta savol tayyorlash', None, 'script', None),
+         (3, 'Yangi kolleksiya sharhi', 'Oldin va keyin formatida', 1, 'shot', None))
 
 
 def on(day):

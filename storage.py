@@ -117,7 +117,7 @@ class Store:
                 since TEXT NOT NULL, deleted TEXT);
             CREATE TABLE IF NOT EXISTS contents (id INTEGER PRIMARY KEY AUTOINCREMENT, owner INTEGER NOT NULL,
                 brand INTEGER NOT NULL, title TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '',
-                link TEXT, day TEXT, status TEXT NOT NULL DEFAULT 'idea', created TEXT NOT NULL, posted_at TEXT,
+                link TEXT, day TEXT, status TEXT NOT NULL DEFAULT 'script', created TEXT NOT NULL, posted_at TEXT,
                 deleted TEXT, source TEXT UNIQUE NOT NULL);
             CREATE TABLE IF NOT EXISTS steps (owner INTEGER NOT NULL, day TEXT NOT NULL, count INTEGER NOT NULL,
                 updated TEXT NOT NULL, PRIMARY KEY (owner, day));
@@ -138,6 +138,10 @@ class Store:
                 for row in self.db.execute('SELECT id, title FROM tasks').fetchall():
                     self.db.execute("UPDATE tasks SET priority=?, prio_by='rule' WHERE id=?",
                                     (priority.guess(row['title']), row['id']))
+        # Kontent bosqichlari ssenariy → syomka → chiqdi bo'ldi: eski «g'oya» va «tayyor» — ssenariy bosqichi.
+        if self.db.execute("SELECT 1 FROM contents WHERE status IN ('idea','ready') LIMIT 1").fetchone():
+            with self.db:
+                self.db.execute("UPDATE contents SET status='script' WHERE status IN ('idea','ready')")
         # Faol kaloriya va masofa (km) keyin qo'shildi; Shortcut yubormasa — NULL.
         columns = [r[1] for r in self.db.execute('PRAGMA table_info(steps)')]
         for column in ('kcal', 'km'):
