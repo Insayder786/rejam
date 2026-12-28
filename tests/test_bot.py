@@ -21,7 +21,9 @@ class BotTests(unittest.TestCase):
         self.path = Path(self.temp.name) / 'test.sqlite3'
         self.store = Store(self.path)
         self.store.set('owner', 123)
-        self.store.set('morning_day', now().date().isoformat())  # Ertalabki ro'yxat alohida tekshiriladi.
+        # Ertalabki ro'yxat va kun yakuni alohida tekshiriladi: testlar soat nechada yurgizilishiga bog'liq emas.
+        self.store.set('morning_day', now().date().isoformat())
+        self.store.set('evening_day', now().date().isoformat())
         self.api = FakeAPI()
         self.bot = Bot(self.api, self.store)
 

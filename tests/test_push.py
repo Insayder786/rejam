@@ -170,6 +170,7 @@ class PushWebTests(unittest.TestCase):
         self.store.add(123, 'career', 'Rezyume', now().date().isoformat(), past, 'r')
         sent = []
         self.store.set('morning_day', now().date().isoformat())
+        self.store.set('evening_day', now().date().isoformat())
         Bot(mock.Mock(), self.store, 'https://rejam.example', lambda owner, msg: sent.append((owner, msg))).remind()
         self.assertEqual(sent, [(123, {'title': '🔔 Rezyume', 'body': '📈 Karyera'})])
 
