@@ -555,15 +555,6 @@ function listCard(items, withSection, emptyText, archive) {
   return h('div', { class: 'card' }, items.length ? items.map(t => taskRow(t, withSection, archive)) : h('div', { class: 'empty' }, emptyText));
 }
 
-// Bugun qilinganlar bosh sahifada: oxirgi 5 tasi, qolgani arxivda.
-function doneBlock(items) {
-  return items.length > 0 && [
-    h('div', { class: 'h2row' }, h('h2', null, '✅ Bugun bajarildi · ' + items.length),
-      h('button', { type: 'button', on: { click: () => go('archive') } }, '🗂 Arxiv ›')),
-    listCard(items.slice(0, 5), true, '', true),
-  ];
-}
-
 function archiveDay(key) {
   if (!key) return 'Avvalroq';
   if (key === today) return 'Bugun';
@@ -1373,14 +1364,13 @@ function draw() {
 
   if (view === 'home') {
     inTelegram && tg.BackButton.hide();
-    // Ekran tartibi: kontent, reyting, bugungi vazifalar; qadamlar, AI xulosasi va bajarilganlar ulardan keyin.
+    // Ekran tartibi: kontent, reyting, bugungi vazifalar; qadamlar va AI xulosasi ulardan keyin.
     // Doimiy ishlar o'z bo'limida turadi: bu ro'yxatda faqat bir martalik ishlar.
     // Tartib: AI bugun tanlaganlari, keyin muhimligi bo'yicha, keyin sanasi.
     const now = open.filter(t => t.day && t.day <= today && !t.repeat).sort(byDay).sort(byPrio)
       .sort((a, b) => coachData.focus.includes(b.id) - coachData.focus.includes(a.id));
     const doneToday = tasks.filter(t => t.done && !t.habit && t.done_at && t.done_at.slice(0, 10) === today).length;
-    const doneNow = tasks.filter(t => t.done && t.done_at && t.done_at.slice(0, 10) === today).sort((a, b) => b.done_at.localeCompare(a.done_at));
-    const allDoneToday = doneNow.length;
+    const allDoneToday = tasks.filter(t => t.done && t.done_at && t.done_at.slice(0, 10) === today).length;
     const planned = doneToday + now.length;
     append(app,
       h('header', null, h('div', { class: 'date' }, 'Bugun, ' + pretty(today) + ', ' + DAYS[d.getUTCDay()]), h('h1', null, 'Rejam'),
@@ -1400,7 +1390,6 @@ function draw() {
         h('button', { type: 'submit', 'aria-label': 'Qo‘shish' }, '↑')),
       activityCard(),
       tipCard(),
-      doneBlock(doneNow),
       pushBlock(),
       habitsBlock(),
       h('h2', null, 'Bo‘limlar'),
