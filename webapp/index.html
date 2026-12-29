@@ -270,35 +270,35 @@
   .daychips .chip { flex: 1; padding: 9px 0; text-align: center; }
 
   /* Kontent reja: har bo'lim — «stories» aylanasi, halqasi oylik limitcha bo'lakka bo'lingan */
-  .ct { background: var(--card); border-radius: 18px; padding: 12px 0 4px; margin-bottom: 10px; }
-  .ct-head { display: flex; justify-content: space-between; align-items: center; padding: 0 14px 8px; width: 100%; text-align: left; }
+  .ct { background: var(--card); border-radius: 18px; padding: 10px 0 4px; margin-bottom: 10px; }
+  .ct-head { display: flex; justify-content: space-between; align-items: center; padding: 0 14px 4px; width: 100%; text-align: left; }
   .ct-head b { font-size: 17px; }
   .ct-head span { color: var(--accent); font-size: 14px; }
   .ct-head small { color: var(--hint); font-size: 14px; font-weight: 400; margin-left: 6px; }
-  .stories { display: flex; gap: 4px; overflow-x: auto; padding: 4px 8px 8px; scrollbar-width: none; }
+  .stories { display: flex; gap: 0; overflow-x: auto; padding: 3px 4px 6px; scrollbar-width: none; }
   .stories::-webkit-scrollbar { display: none; }
-  .story { flex: 1 0 64px; min-width: 0; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 14px; padding: 4px 2px; transition: transform .12s, opacity .15s; }
+  .story { flex: 1 0 64px; min-width: 0; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 3px; border-radius: 12px; padding: 3px 0; transition: transform .12s, opacity .15s; }
   .story:active { transform: scale(.94); }
-  .story .disc { position: relative; width: 62px; height: 62px; display: grid; place-items: center; font-size: 25px; }
+  .story .disc { position: relative; width: 42px; height: 42px; display: grid; place-items: center; font-size: 17px; }
   .story .disc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .story .disc::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: color-mix(in srgb, var(--c1) 13%, transparent); }
+  .story .disc::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: color-mix(in srgb, var(--c1) 13%, transparent); }
   .story .disc span { position: relative; }
-  .story .owe { position: absolute; top: -3px; right: -3px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #c9302c; color: #fff;
-    font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; border: 2px solid var(--card); font-style: normal; }
-  .story .nm { font-size: 12px; line-height: 1.2; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .story .ct-n { font-size: 12px; color: var(--hint); font-variant-numeric: tabular-nums; margin-top: -4px; }
+  .story .owe { position: absolute; top: -4px; right: -9px; min-width: 19px; height: 19px; padding: 0 3px; border-radius: 10px; background: #c9302c; color: #fff;
+    font-size: 11px; font-weight: 700; line-height: 15px; text-align: center; border: 2px solid var(--card); font-style: normal; }
+  .story .nm { font-size: 11px; line-height: 1.25; letter-spacing: -.03em; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .story .ct-n { font-size: 11px; line-height: 1.2; color: var(--hint); font-variant-numeric: tabular-nums; margin-top: -3px; }
   .story.new .disc::before { inset: 3px; background: none; border: 2px dashed var(--hint); opacity: .55; }
   .story.new .disc { color: var(--accent); }
   .stories.pick .story { opacity: .45; }
   .stories.pick .story.on { opacity: 1; }
   .story.on .nm { color: var(--c1); color: color-mix(in srgb, var(--c1) 60%, var(--text)); }
   .seg-new { animation: segpop .7s cubic-bezier(.2,1.6,.4,1); transform-origin: center; }
-  @keyframes segpop { 0% { stroke-width: 0; } 60% { stroke-width: 9; } }
+  @keyframes segpop { 0% { stroke-width: 0; } 60% { stroke-width: 7; } }
   .stages { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); margin-bottom: -4px; }
-  .stage { display: flex; align-items: center; gap: 10px; padding: 12px 14px; min-height: 68px; text-align: left; min-width: 0; }
+  .stage { display: flex; align-items: center; gap: 10px; padding: 8px 14px; min-height: 54px; text-align: left; min-width: 0; }
   .stage + .stage { border-left: 1px solid var(--line); }
   .stage:active { background: color-mix(in srgb, var(--hint) 10%, transparent); }
-  .stage .n { font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .stage .n { font-size: 24px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .stage .t { min-width: 0; font-weight: 600; font-size: 15px; line-height: 1.25; }
   .stage .t small { display: block; font-weight: 400; font-size: 12px; color: var(--hint); }
   .stage .t small.late { color: var(--danger); font-weight: 600; }
@@ -555,6 +555,15 @@ function listCard(items, withSection, emptyText, archive) {
   return h('div', { class: 'card' }, items.length ? items.map(t => taskRow(t, withSection, archive)) : h('div', { class: 'empty' }, emptyText));
 }
 
+// Bugun qilinganlar bosh sahifada: oxirgi 5 tasi, qolgani arxivda.
+function doneBlock(items) {
+  return items.length > 0 && [
+    h('div', { class: 'h2row' }, h('h2', null, '✅ Bugun bajarildi · ' + items.length),
+      h('button', { type: 'button', on: { click: () => go('archive') } }, '🗂 Arxiv ›')),
+    listCard(items.slice(0, 5), true, '', true),
+  ];
+}
+
 function archiveDay(key) {
   if (!key) return 'Avvalroq';
   if (key === today) return 'Bugun';
@@ -751,7 +760,7 @@ const brandOf = id => plan && plan.brands.find(b => b.id === id);
 const waiting = () => plan.items.filter(i => i.status !== 'posted');
 
 function planRing(b, size) {
-  const w = 5, r = size / 2 - w / 2 - 1, c = 2 * Math.PI * r, n = b.goal, mid = size / 2, soft = n <= 15;
+  const w = 3.5, r = size / 2 - w / 2 - .5, c = 2 * Math.PI * r, n = b.goal, mid = size / 2, soft = n <= 15;
   const circle = (from, len, color, cls) => `<circle${cls ? ` class="${cls}"` : ''} cx="${mid}" cy="${mid}" r="${r}" fill="none" stroke="${color}" stroke-width="${w}" ` +
     `stroke-linecap="${soft && n > 1 ? 'round' : 'butt'}" stroke-dasharray="${len} ${c - len}" transform="rotate(${-90 + 360 * from / c} ${mid} ${mid})"/>`;
   const mix = k => `color-mix(in srgb, ${TINTS[b.color][1]} ${Math.round(100 * k)}%, ${TINTS[b.color][0]})`;
@@ -759,7 +768,7 @@ function planRing(b, size) {
   if (n > 31) {  // Bo'laklar juda mayda bo'lib qolardi: yaxlit halqa.
     out = circle(0, c, 'color-mix(in srgb, var(--hint) 26%, transparent)') + (b.posted ? circle(0, c * Math.min(1, b.posted / n), TINTS[b.color][0]) : '');
   } else {
-    const step = c / n, gap = n === 1 ? 0 : soft ? w + 3 : 2;
+    const step = c / n, gap = n === 1 ? 0 : soft ? w + 1.8 : 1.4;
     for (let i = 0; i < n; i++) out += circle(i * step + gap / 2, step - gap,
       i < b.posted ? mix(n > 1 ? i / (n - 1) : 0) : 'color-mix(in srgb, var(--hint) 26%, transparent)',
       fresh === b.id && i === b.posted - 1 ? 'seg-new' : '');
@@ -772,7 +781,7 @@ function stories(pick) {
     h('button', { type: 'button', class: 'story' + (pick && planBrand === b.id ? ' on' : ''), style: tint(b), 'aria-pressed': pick ? String(planBrand === b.id) : null,
       'aria-label': b.name + ': oyda ' + b.posted + '/' + b.goal + (b.behind ? ', jadvaldan ' + b.behind + ' ta ortda' : ''),
       on: { click: () => { haptic(); if (pick) { planBrand = planBrand === b.id ? null : b.id; render(); } else openPlan(b.id); } } },
-      h('div', { class: 'disc', html: planRing(b, 62) }, h('span', null, b.emoji), b.behind > 0 && h('i', { class: 'owe' }, '−' + b.behind)),
+      h('div', { class: 'disc', html: planRing(b, 42) }, h('span', null, b.emoji), b.behind > 0 && h('i', { class: 'owe' }, '−' + b.behind)),
       h('div', { class: 'nm' }, b.name), h('div', { class: 'ct-n' }, b.posted + '/' + b.goal))),
     pick ? h('button', { type: 'button', class: 'story new', on: { click: () => openBrand(null) } },
         h('div', { class: 'disc' }, h('span', null, '＋')), h('div', { class: 'nm' }, 'Bo‘lim'))
@@ -1364,12 +1373,14 @@ function draw() {
 
   if (view === 'home') {
     inTelegram && tg.BackButton.hide();
+    // Ekran tartibi: kontent, reyting, bugungi vazifalar; qadamlar, AI xulosasi va bajarilganlar ulardan keyin.
     // Doimiy ishlar o'z bo'limida turadi: bu ro'yxatda faqat bir martalik ishlar.
     // Tartib: AI bugun tanlaganlari, keyin muhimligi bo'yicha, keyin sanasi.
     const now = open.filter(t => t.day && t.day <= today && !t.repeat).sort(byDay).sort(byPrio)
       .sort((a, b) => coachData.focus.includes(b.id) - coachData.focus.includes(a.id));
     const doneToday = tasks.filter(t => t.done && !t.habit && t.done_at && t.done_at.slice(0, 10) === today).length;
-    const allDoneToday = tasks.filter(t => t.done && t.done_at && t.done_at.slice(0, 10) === today).length;
+    const doneNow = tasks.filter(t => t.done && t.done_at && t.done_at.slice(0, 10) === today).sort((a, b) => b.done_at.localeCompare(a.done_at));
+    const allDoneToday = doneNow.length;
     const planned = doneToday + now.length;
     append(app,
       h('header', null, h('div', { class: 'date' }, 'Bugun, ' + pretty(today) + ', ' + DAYS[d.getUTCDay()]), h('h1', null, 'Rejam'),
@@ -1378,18 +1389,19 @@ function draw() {
         h('button', { type: 'button', class: 'archive-btn second', 'aria-label': 'Qidiruv', html: SEARCH_ICON, on: { click: openSearch } })),
       planCard(),
       statsCard(),
-      activityCard(),
-      tipCard(),
-      pushBlock(),
+      h('div', { class: 'h2row' }, h('h2', null, '☀️ Bugun qilinadigan' + (planned ? ' · ' + doneToday + '/' + planned : '')),
+        h('button', { type: 'button', on: { click: () => go('next') } }, '📅 Keyingi ›')),
+      planned > 0 && h('div', { class: 'progress' }, h('i', { style: { width: (100 * doneToday / planned) + '%' } })),
+      listCard(now, true, open.length ? 'Bugunga ish qolmadi. Barakalla! 🌿' : 'Hozircha vazifa yo‘q. Pastdagi tugma bilan birinchisini qo‘shing.'),
       aiOn && h('form', { class: 'quick', on: { submit: quickAdd } },
         h('input', { id: 'quick', maxlength: 300, autocomplete: 'off', enterkeyhint: 'send', value: quickText,
           on: { input: e => { quickText = e.target.value; } },
           placeholder: '✨ Yozing: ertaga 18:00 da sport' }),
         h('button', { type: 'submit', 'aria-label': 'Qo‘shish' }, '↑')),
-      h('div', { class: 'h2row' }, h('h2', null, '☀️ Bugun qilinadigan' + (planned ? ' · ' + doneToday + '/' + planned : '')),
-        h('button', { type: 'button', on: { click: () => go('next') } }, '📅 Keyingi ›')),
-      planned > 0 && h('div', { class: 'progress' }, h('i', { style: { width: (100 * doneToday / planned) + '%' } })),
-      listCard(now, true, open.length ? 'Bugunga ish qolmadi. Barakalla! 🌿' : 'Hozircha vazifa yo‘q. Pastdagi tugma bilan birinchisini qo‘shing.'),
+      activityCard(),
+      tipCard(),
+      doneBlock(doneNow),
+      pushBlock(),
       habitsBlock(),
       h('h2', null, 'Bo‘limlar'),
       h('div', { class: 'grid' }, Object.entries(CATS).map(([key, c]) => {
