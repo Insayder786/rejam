@@ -1,5 +1,5 @@
 // Rejam: sahifa internetsiz ham ochiladi; vazifalarning oxirgi nusxasini sahifaning o'zi (localStorage) saqlaydi.
-const CACHE = 'rejam-v20';
+const CACHE = 'rejam-v21';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

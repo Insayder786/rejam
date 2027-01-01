@@ -152,12 +152,12 @@ class PlanTests(unittest.TestCase):
         with at('2026-06-16T12:01'):
             brand = self.brand(goal=1)
             self.item(brand, status='posted')
-            bot.content_nudge(content.now())
+            bot.content_nudge(OWNER, content.now())
             self.assertEqual(api.sent, [])  # Jadvalda: bezovta qilinmaydi.
             self.store.set('content_day', '')
             item = self.item(brand, day='2026-06-16')
-            bot.content_nudge(content.now())
-            bot.content_nudge(content.now())
+            bot.content_nudge(OWNER, content.now())
+            bot.content_nudge(OWNER, content.now())
         self.assertEqual(len(api.sent), 1)
         self.assertIn('cshot:%d' % item, json.dumps(api.sent[0][1]))
         with at('2026-06-16T12:05'):
@@ -173,10 +173,10 @@ class PlanTests(unittest.TestCase):
         bot, api = self.bot()
         self.brand(goal=30)
         with at('2026-06-16T20:30'):
-            bot.content_nudge(content.now())
+            bot.content_nudge(OWNER, content.now())
         self.store.set('content_hour', 'off')
         with at('2026-06-16T13:00'):
-            bot.content_nudge(content.now())
+            bot.content_nudge(OWNER, content.now())
         self.assertEqual(api.sent, [])
 
     def test_morning_and_evening_mention_content_even_without_tasks(self):
@@ -184,9 +184,9 @@ class PlanTests(unittest.TestCase):
         self.brand(goal=30)
         with mock.patch('ai.available', return_value=False):
             with at('2026-06-16T08:00'):
-                bot.morning(content.now())
+                bot.morning(OWNER, content.now())
             with at('2026-06-16T21:00'):
-                bot.evening(content.now())
+                bot.evening(OWNER, content.now())
         self.assertEqual(len(api.sent), 2)
         for _, params in api.sent:
             self.assertIn('Jadvaldan ortda: 📸 Blog — 15 ta', params['text'])

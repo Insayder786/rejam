@@ -27,6 +27,7 @@ class StoreTests(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.store = Store(Path(self.dir.name) / 'db.sqlite3')
+        self.store.set('owner', 1)
 
     def tearDown(self):
         self.store.db.close()

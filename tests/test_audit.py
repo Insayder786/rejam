@@ -216,7 +216,7 @@ class BotInputTests(BotCase):
 
     def test_unexpected_error_does_not_stop_the_bot(self):
         with mock.patch.object(self.bot, 'handle', side_effect=RuntimeError('x')), mock.patch('traceback.print_exc'):
-            run.handle(self.bot, self.store, {})
+            run.handle(self.bot, self.store, {'message': {'from': {'id': 1}}})
         self.assertIn('xatolik', self.api.sent()[-1]['text'])
 
 

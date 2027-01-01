@@ -4,6 +4,7 @@ Bo'lim nomlari kodda emas, bazada turadi: har kim o'zinikini ilovadan qo'shadi.
 Ball ham, bot xabarlari ham, ilova ham shu bitta hisobdan foydalanadi.
 """
 import calendar
+import os
 import re
 from datetime import date, datetime, timedelta
 
@@ -16,6 +17,11 @@ MONTHS = ('yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 
 BRAND_FIELDS = ('name', 'emoji', 'color', 'goal')
 MAX_BODY = 20000
 POSTED_SHOWN = 200  # Ilovaga yuboriladigan chiqqan kontentlar soni.
+
+
+def enabled():
+    """REJAM_CONTENT=0 bo'lsa kontent reja umuman ko'rinmaydi (ommaviy bot uchun)."""
+    return os.environ.get('REJAM_CONTENT', '1').strip() != '0'
 
 
 class Invalid(ValueError):

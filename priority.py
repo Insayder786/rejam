@@ -65,15 +65,18 @@ def label(priority):
 
 def rate_pending(store, ai_module, limit=25):
     """AI hali ko'rmagan ochiq ishlarni bitta so'rovda baholaydi. Nechta yangilanganini qaytaradi; xato bo'lsa None."""
-    rows = store.unrated(limit)
-    if not rows:
-        return 0
-    result = ai_module.rate_priorities(rows)
-    if result is None:
-        return None
-    for row in rows:
-        store.set_priority(row['owner'], row['id'], result.get(row['id'], row['priority'] or 2), 'ai', only_from='rule')
-    return len(rows)
+    total = 0
+    for owner in store.people():  # Har kimning ishlari alohida so'rovda: birovning matni boshqasinikiga aralashmaydi.
+        rows = store.unrated(limit, owner)
+        if not rows or not store.ai_take(owner):
+            continue
+        result = ai_module.rate_priorities(rows)
+        if result is None:
+            return None
+        for row in rows:
+            store.set_priority(row['owner'], row['id'], result.get(row['id'], row['priority'] or 2), 'ai', only_from='rule')
+        total += len(rows)
+    return total
 
 
 def worker(store_path, ai_module, idle=20, backoff=300):

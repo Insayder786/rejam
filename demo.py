@@ -60,6 +60,8 @@ def fill(store):
         day = next_occurrence(repeat, today, today) if repeat else today + timedelta(days=days)
         store.add(OWNER, category, title, day.isoformat(), None, 'task%d' % i, repeat)
 
+    if not content.enabled():
+        return
     # O'tgan oy boshidan beri yuritilayotgan kontent reja; ba'zi bo'limlar jadvaldan biroz ortda.
     ids = []
     for name, emoji, color, goal, posted in BRANDS:

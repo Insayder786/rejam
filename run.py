@@ -5,20 +5,21 @@ import getpass
 import json
 import os
 from pathlib import Path
+import queue
 import re
 import secrets
 import sqlite3
 import sys
+import threading
 import time
 import traceback
 
 import ai
 import backup
-from bot import Bot
+from bot import Bot, commands
 import priority
-from storage import Store, now
+from storage import Store, now, public
 from telegram_api import APIError, Telegram
-import steps
 import web
 import webpush
 
@@ -43,8 +44,60 @@ def handle(bot, store, update):
         raise
     except Exception:
         traceback.print_exc()
-        if store.get('owner'):
-            bot.send(int(store.get('owner')), '⚠️ Kutilmagan xatolik yuz berdi. Qayta urinib ko‘ring yoki /start ni bosing.')
+        who = ((update.get('callback_query') or update.get('message') or {}).get('from') or {}).get('id')
+        if store.allowed(who):
+            bot.send(who, '⚠️ Kutilmagan xatolik yuz berdi. Qayta urinib ko‘ring yoki /start ni bosing.')
+
+
+CREW = 4
+
+
+def crew(make_bot):
+    """Ommaviy rejim: bir odamning sekin so'rovi (AI, ovoz) yoki xatosi boshqalarni kutdirmaydi.
+
+    Har bir odam doim bitta oqimga tushadi, shuning uchun uning xabarlari tartibi buzilmaydi. Eslatmalar alohida
+    oqimlarda. SQLite ulanishi oqimga bog'langani uchun har oqimning o'z Bot va Store'i bor.
+    """
+    boxes = [queue.Queue() for _ in range(CREW)]
+
+    def answer(box):
+        bot = make_bot()
+        while True:
+            update = box.get()
+            try:
+                handle(bot, bot.store, update)
+            except APIError as exc:
+                print('Javob yuborilmadi (%s).' % exc.code, flush=True)
+            except Exception:
+                traceback.print_exc()
+
+    def remind(number):
+        bot = make_bot()
+        while True:
+            try:
+                people = [p for p in bot.store.people() if p % CREW == number]
+            except sqlite3.Error:
+                traceback.print_exc()
+                people = []
+            for person in people:
+                try:
+                    bot.remind_person(person)
+                except APIError as exc:
+                    print('Eslatma kechikdi (%s).' % exc.code, flush=True)
+                    if exc.code == 429:
+                        time.sleep(exc.retry_after)
+                except Exception:
+                    traceback.print_exc()
+            time.sleep(5)
+
+    for number, box in enumerate(boxes):
+        threading.Thread(target=answer, args=(box,), daemon=True).start()
+        threading.Thread(target=remind, args=(number,), daemon=True).start()
+
+    def give(update):
+        sender = (update.get('callback_query') or update.get('message') or {}).get('from') or {}
+        boxes[sender.get('id', 0) % CREW].put(update)
+    return give
 
 
 def main():
@@ -117,29 +170,22 @@ def main():
     except APIError as exc:
         print('Menyu tugmasi o‘rnatilmadi (%s).' % exc.code)
     try:
-        api.call('setMyCommands', commands=[
-            {'command': 'start', 'description': 'Bosh menyu'},
-            {'command': 'app', 'description': 'Ilovani ochish'},
-            {'command': 'kontent', 'description': 'Kontent reja: oylik limit va bugungi kontent'},
-            {'command': 'odat', 'description': 'Doimiy ishlar: seriya va o‘sish grafigi'},
-        ] + ([{'command': 'qadam', 'description': 'Qadamlar (Apple Health): bugun va sozlash'}] if steps.enabled() else []) + [
-            {'command': 'natija', 'description': 'Natijalar: ball, seriya, grafik'},
-            {'command': 'sozlamalar', 'description': 'Ertalabki va kechki xabar vaqti'},
-            {'command': 'zaxira', 'description': 'Hamma ma’lumotning nusxasini olish'},
-            {'command': 'sayt', 'description': 'Brauzer yoki kompyuterdan kirish'},
-            {'command': 'help', 'description': 'Yordam'},
-            {'command': 'cancel', 'description': 'Bekor qilish'}])
+        api.call('setMyCommands', commands=commands())
     except APIError as exc:
         print('Buyruqlar ro‘yxati o‘rnatilmadi (%s).' % exc.code)
     print('Ilova: %s' % (webapp_url or 'faqat lokal, http://127.0.0.1:%s' % (port or 8787)))
     notify = lambda owner, text: api.call('sendMessage', chat_id=owner, text=text)
     web.serve(data / 'rejam.sqlite3', web.telegram_auth(token), host, int(port or 8787), me['username'], webapp_url, notify)
-    push = None
-    if webapp_url and webpush.AVAILABLE:
-        push = lambda owner, message: webpush.send(store, owner, message, webapp_url)
-    elif webapp_url:
+    if webapp_url and not webpush.AVAILABLE:
         print('cryptography o‘rnatilmagan: telefonga eslatma o‘chiq, Telegram eslatmasi ishlaydi.')
-    bot = Bot(api, store, webapp_url, push)
+
+    def make_bot(base=None):
+        base = base or Store(data / 'rejam.sqlite3')
+        push = (lambda owner, message: webpush.send(base, owner, message, webapp_url)) if webapp_url and webpush.AVAILABLE else None
+        return Bot(api, base, webapp_url, push, me['username'])
+
+    bot = make_bot(store)
+    give = crew(make_bot) if public() else None
     # Yangi vazifalarga AI fon rejimida muhimlik qo'yadi (AI kaliti bo'lmasa — kalit so'zlar bo'yicha qoladi).
     priority.worker(data / 'rejam.sqlite3', ai)
     offset = int(store.get('offset', '0'))
@@ -153,9 +199,10 @@ def main():
                 # Qabul qilingan buyruqni tarmoq xatosida qayta bajarib yubormang.
                 offset = update['update_id'] + 1
                 store.set('offset', offset)
-                handle(bot, store, update)
+                give(update) if give else handle(bot, store, update)
             conflicts = 0
-            bot.remind()
+            if not give:
+                bot.remind()
             if backed != now().date():
                 backed = now().date()
                 try:

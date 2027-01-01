@@ -2,6 +2,7 @@
 import calendar
 import hashlib
 import json
+import os
 import secrets
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
@@ -84,6 +85,16 @@ def at_day(day, reminder):
 NEXT_ID = '(SELECT 1 + MAX(COALESCE((SELECT MAX(id) FROM tasks), 0), COALESCE((SELECT MAX(task) FROM trash), 0)))'
 
 
+def public():
+    """Ommaviy rejim (REJAM_PUBLIC=1): botdan egasi taklif qilgan odamlar ham foydalanadi, har kim faqat o'z ishini ko'radi."""
+    return os.environ.get('REJAM_PUBLIC', '0').strip() == '1'
+
+
+def ai_limit():
+    """Ommaviy rejimda bir odamning kunlik AI so'rovlari soni (hisob bot egasidan ketadi); shaxsiy botda cheklov yo'q."""
+    return int(os.environ.get('REJAM_AI_LIMIT') or 30) if public() else None
+
+
 class Store:
     def __init__(self, path):
         self.db = sqlite3.connect(str(path), timeout=10)
@@ -119,6 +130,11 @@ class Store:
                 brand INTEGER NOT NULL, title TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '',
                 link TEXT, day TEXT, status TEXT NOT NULL DEFAULT 'script', created TEXT NOT NULL, posted_at TEXT,
                 deleted TEXT, source TEXT UNIQUE NOT NULL);
+            -- Ommaviy rejim: taklif bilan kirganlar, bir martalik taklif havolalari (xeshi) va kunlik AI hisobi.
+            CREATE TABLE IF NOT EXISTS members (owner INTEGER PRIMARY KEY, name TEXT NOT NULL, username TEXT,
+                joined TEXT NOT NULL, removed TEXT);
+            CREATE TABLE IF NOT EXISTS invites (code TEXT PRIMARY KEY, expires TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS ai_use (owner INTEGER PRIMARY KEY, day TEXT NOT NULL, count INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS steps (owner INTEGER NOT NULL, day TEXT NOT NULL, count INTEGER NOT NULL,
                 updated TEXT NOT NULL, PRIMARY KEY (owner, day));
         ''')
@@ -162,6 +178,75 @@ class Store:
         with self.db:
             self.db.execute('INSERT OR IGNORE INTO settings VALUES (?,?)', (key, str(value)))
         return self.get(key)
+
+    def _own(self, owner, key):
+        # Bot egasining sozlamalari eski nomida qoladi, boshqa odamlarniki o'z raqami bilan.
+        return key if owner is None or str(owner) == self.get('owner') else '%s:%s' % (key, owner)
+
+    def mine(self, owner, key, default=None):
+        """Shu odamning o'z sozlamasi (xabar vaqti, yarim qolgan vazifa, bugungi xabar ketgani...)."""
+        return self.get(self._own(owner, key), default)
+
+    def set_mine(self, owner, key, value):
+        self.set(self._own(owner, key), value)
+
+    def is_admin(self, user):
+        return bool(user) and str(user) == self.get('owner')
+
+    def allowed(self, user):
+        """Kirish huquqi: egasi, ommaviy rejimda esa taklif bilan kirgan va chiqarilmagan odamlar ham."""
+        if self.is_admin(user):
+            return True
+        return bool(user) and public() and bool(self.db.execute(
+            'SELECT 1 FROM members WHERE owner=? AND removed IS NULL', (user,)).fetchone())
+
+    def members(self):
+        return self.db.execute('SELECT * FROM members WHERE removed IS NULL ORDER BY joined').fetchall()
+
+    def people(self):
+        """Xabar va eslatma oladigan hamma odam."""
+        admin = self.get('owner')
+        first = [int(admin)] if admin else []
+        return first + ([r['owner'] for r in self.members() if r['owner'] not in first] if public() else [])
+
+    def invite(self, days=7):
+        code = secrets.token_urlsafe(18)
+        with self.db:
+            self.db.execute('DELETE FROM invites WHERE expires<?', (now().isoformat(),))
+            self.db.execute('INSERT INTO invites VALUES (?,?)', (self._hash(code), (now() + timedelta(days=days)).isoformat()))
+        return code
+
+    def join(self, owner, code, name, username=None):
+        """Taklif bir marta ishlaydi: ikki kishi bir vaqtda bossa ham faqat bittasi kiradi."""
+        with self.db:
+            if not self.db.execute('DELETE FROM invites WHERE code=? AND expires>=?',
+                                   (self._hash(code), now().isoformat())).rowcount:
+                return False
+            self.db.execute('INSERT OR REPLACE INTO members VALUES (?,?,?,?,NULL)', (owner, name, username, now().isoformat()))
+            # Qaytib kelgan odamga o'zi yo'q paytdagi eski eslatmalar birdaniga yog'ilmasin.
+            self.db.execute('UPDATE tasks SET reminded=3, snooze=NULL WHERE owner=? AND done=0 AND reminder<?',
+                            (owner, now().isoformat()))
+        return True
+
+    def remove_member(self, owner):
+        """Kirish darhol yopiladi (ilova va brauzerda ham); vazifalari saqlanadi — qayta taklif qilinsa, davom etadi."""
+        with self.db:
+            gone = self.db.execute('UPDATE members SET removed=? WHERE owner=? AND removed IS NULL',
+                                   (now().isoformat(), owner)).rowcount
+            if gone:
+                for table in ('sessions', 'logins', 'push_subs'):
+                    self.db.execute('DELETE FROM %s WHERE owner=?' % table, (owner,))
+        return bool(gone)
+
+    def ai_take(self, owner):
+        """Bitta AI so'rovini hisobga oladi; bugungi chegara tugagan bo'lsa — False."""
+        limit, today = ai_limit(), now().date().isoformat()
+        if limit is None:
+            return True
+        with self.db:
+            return bool(self.db.execute('''INSERT INTO ai_use VALUES (?,?,1) ON CONFLICT(owner) DO UPDATE SET
+                count=CASE WHEN day=excluded.day THEN count+1 ELSE 1 END, day=excluded.day
+                WHERE day!=excluded.day OR count<?''', (owner, today, limit)).rowcount)
 
     def add(self, owner, category, title, day, reminder, source, repeat=None, prio=None, prio_by='rule'):
         # Doimiy ish qachon boshlangani: odat grafigi shu kundan hisoblanadi.
@@ -227,10 +312,10 @@ class Store:
                             + (' AND prio_by IS ?' if only_from else ''),
                             (prio, by, owner, task_id) + ((only_from,) if only_from else ()))
 
-    def unrated(self, limit=25):
+    def unrated(self, limit=25, owner=None):
         """AI hali baholamagan ochiq bir martalik ishlar (doimiy ishlar o'z bo'limida turadi)."""
         return self.db.execute('''SELECT * FROM tasks WHERE done=0 AND repeat IS NULL AND prio_by='rule'
-            ORDER BY id DESC LIMIT ?''', (limit,)).fetchall()
+            AND owner=COALESCE(?,owner) ORDER BY id DESC LIMIT ?''', (owner, limit)).fetchall()
 
     def delete(self, owner, task_id):
         """Vazifa savatga o'tadi. Savatdagi raqamini qaytaradi — shu bilan tiklanadi."""
@@ -317,10 +402,10 @@ class Store:
             self.db.execute('UPDATE tasks SET day=?, reminder=?, repeat=?, reminded=0, snooze=NULL WHERE owner=? AND id=?',
                             (day, at_day(day, row['reminder']), repeat, owner, task_id))
 
-    def roll_repeating(self, today):
+    def roll_repeating(self, today, owner=None):
         """O'tkazib yuborilgan doimiy vazifalar to'planib qolmaydi: bugungi navbatiga o'tadi."""
         rows = self.db.execute('''SELECT * FROM tasks WHERE done=0 AND repeat IS NOT NULL
-            AND day IS NOT NULL AND day<?''', (today.isoformat(),)).fetchall()
+            AND day IS NOT NULL AND day<? AND owner=COALESCE(?,owner)''', (today.isoformat(), owner)).fetchall()
         for row in rows:
             day = next_occurrence(row['repeat'], date.fromisoformat(row['day']), today).isoformat()
             with self.db:
@@ -331,9 +416,9 @@ class Store:
     # Undan keyin bajarilmagan ish har kuni ertalabki ro'yxatda turadi.
     STAGE_HOURS = (0, 2, 6)
 
-    def reminders(self, instant):
+    def reminders(self, instant, owner=None):
         return self.db.execute('''SELECT * FROM tasks WHERE done=0 AND reminder IS NOT NULL AND reminded<3
-            AND reminder<=? ORDER BY reminder LIMIT 200''', (instant.isoformat(),)).fetchall()
+            AND reminder<=? AND owner=COALESCE(?,owner) ORDER BY reminder LIMIT 200''', (instant.isoformat(), owner)).fetchall()
 
     def due_stage(self, row, instant):
         """Hozir qaysi bosqich navbatda; bot uzoq o'chiq bo'lsa, eskirgan bosqichlar o'tkazib yuboriladi."""
@@ -345,10 +430,10 @@ class Store:
         with self.db:
             self.db.execute('UPDATE tasks SET snooze=? WHERE owner=? AND id=? AND done=0', (until, owner, task_id))
 
-    def snoozed(self, instant):
+    def snoozed(self, instant, owner=None):
         """Kechiktirilgan eslatmalardan vaqti kelganlari."""
-        return self.db.execute('SELECT * FROM tasks WHERE done=0 AND snooze IS NOT NULL AND snooze<=?',
-                               (instant.isoformat(),)).fetchall()
+        return self.db.execute('''SELECT * FROM tasks WHERE done=0 AND snooze IS NOT NULL AND snooze<=?
+            AND owner=COALESCE(?,owner)''', (instant.isoformat(), owner)).fetchall()
 
     def mark_reminded(self, task_id, stage=None):
         with self.db:

@@ -21,8 +21,8 @@ import habits
 import insights
 import steps
 import webpush
-from bot import CATEGORIES
-from storage import TZ, Store, next_occurrence, now, valid_repeat
+from bot import AI_SPENT, CATEGORIES
+from storage import TZ, Store, ai_limit, next_occurrence, now, public, valid_repeat
 
 WEBAPP = Path(__file__).resolve().parent / 'webapp'
 PAGE = WEBAPP / 'index.html'
@@ -88,12 +88,12 @@ class BadRequest(Exception):
     pass
 
 
-def coach(store, today):
+def coach(store, today, owner=None):
     """AI murabbiyning bugungi tanlovi va oxirgi maslahati (bot ertalab va kechqurun saqlaydi)."""
     result = {'focus': [], 'text': None}
     try:
-        morning = json.loads(store.get('ai_morning') or '{}')
-        evening = json.loads(store.get('ai_evening') or '{}')
+        morning = json.loads(store.mine(owner, 'ai_morning') or '{}')
+        evening = json.loads(store.mine(owner, 'ai_evening') or '{}')
     except ValueError:
         return result
     if morning.get('day') == today.isoformat():
@@ -236,7 +236,7 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200 if alive else 503, {'ok': alive})
         elif url.path == '/api/tasks':
             self.api(lambda store, owner, body: None)
-        elif re.fullmatch(r'/api/content/\d+', url.path):
+        elif content.enabled() and re.fullmatch(r'/api/content/\d+', url.path):
             self.api(lambda store, owner, body: self.content_text(store, owner, int(url.path.rsplit('/', 1)[1])))
         else:
             self.reply(404, {'error': 'Topilmadi'})
@@ -244,7 +244,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         match = re.fullmatch(r'/api/tasks(?:/(\d+))?', urlsplit(self.path).path)
         plan = re.fullmatch(r'/api/(content|brands)(?:/(\d+))?', urlsplit(self.path).path)
-        if plan:
+        if plan and content.enabled():
             action = self.content if plan[1] == 'content' else self.brand
             return self.api(lambda store, owner, body: action(store, owner, int(plan[2]) if plan[2] else None, body), 150000)
         if self.path == '/login':
@@ -284,21 +284,23 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(403, {'error': 'Avval botga ulaning: bot bergan havolani oching.'})
             if user is None and not init_data:
                 return self.reply(401, {'error': 'Kirish uchun botdan havola oling.', 'bot': self.bot_username})
-            if user is None or str(user) != owner:
-                return self.reply(403, {'error': 'Bu shaxsiy ilova. Uni bot ichidan oching.'})
-            answer = action(store, int(owner), body)
+            if user is None or not store.allowed(user):
+                return self.reply(403, {'error': 'Kirish faqat taklif bilan. Bot egasidan havola so‘rang.' if public()
+                                        else 'Bu shaxsiy ilova. Uni bot ichidan oching.'})
+            owner = int(user)  # Har kim faqat o'z vazifalarini ko'radi.
+            answer = action(store, owner, body)
             if answer is not None:
                 return self.reply(200, answer)
             more = dict(parse_qsl(urlsplit(self.path).query)).get('archive', '')
             archive = min(int(more), 20000) if more.isdigit() else ARCHIVE
             self.reply(200, {'today': now().date().isoformat(),
                              'push': webpush.public_key(store) if self.push_subject else None,
-                             'tasks': [as_json(row) for row in store.tasks(int(owner), archive)],
-                             'stats': insights.report(store, int(owner), CATEGORIES),
-                             'habits': habits.report(store, int(owner)),
-                             'steps': steps.report(store, int(owner)) if steps.enabled() else None,
-                             'content': content.report(store, int(owner)),
-                             'ai': ai.available(), 'coach': coach(store, now().date()),
+                             'tasks': [as_json(row) for row in store.tasks(owner, archive)],
+                             'stats': insights.report(store, owner, CATEGORIES),
+                             'habits': habits.report(store, owner),
+                             'steps': steps.report(store, owner) if steps.enabled() else None,
+                             'content': content.report(store, owner) if content.enabled() else None,
+                             'ai': ai.available(), 'coach': coach(store, now().date(), owner),
                              'added': getattr(self, 'added', None), 'undo': getattr(self, 'undo', None)})
         except (BadRequest, content.Invalid) as exc:
             self.reply(400, {'error': str(exc)})
@@ -421,6 +423,8 @@ class Handler(BaseHTTPRequestHandler):
             raise BadRequest('Vazifani 1–300 belgili matn bilan yozing.')
         if not ai.available():
             raise BadRequest('AI ulanmagan (GEMINI_API_KEY yo‘q). Vazifani «＋» tugmasi bilan qo‘shing.')
+        if not store.ai_take(owner):
+            raise BadRequest(AI_SPENT % ai_limit() + ' Vazifani «＋» tugmasi bilan qo‘shing.')
         parsed = ai.parse_task(text, now())
         if not parsed:
             raise BadRequest('AI hozir javob bermadi (Google serverlari band bo‘lishi mumkin). Birozdan so‘ng qayta urinib ko‘ring yoki «＋» bilan qo‘shing.')
@@ -477,7 +481,7 @@ class Handler(BaseHTTPRequestHandler):
         if reminder and reminder <= now().isoformat():
             raise BadRequest('Eslatma vaqti o‘tib ketgan. Kelajakdagi vaqtni tanlang.')
         # Tarmoq xatosida qayta yuborilgan vazifa ikki marta saqlanmaydi.
-        source = 'app:' + str(body.get('key') or secrets.token_hex(8))[:40]
+        source = 'app:%d:%s' % (owner, str(body.get('key') or secrets.token_hex(8))[:40])
         store.add(owner, category, title, day, reminder, source, repeat, parse_priority(body), 'user')
 
     def change(self, store, owner, task_id, body):
@@ -505,6 +509,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise BadRequest('AI ulanmagan.')
             if store.has_steps(owner, task_id):
                 raise BadRequest('Bu ish allaqachon qadamlarga bo‘lingan. Avval o‘shalarni tugating.')
+            if not store.ai_take(owner):
+                raise BadRequest(AI_SPENT % ai_limit())
             steps = ai.split_task(row['title'])
             if not steps:
                 raise BadRequest('AI hozir javob bermadi. Keyinroq urinib ko‘ring.')

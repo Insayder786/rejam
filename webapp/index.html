@@ -607,7 +607,7 @@ function renderSearch(app) {
     const open = found.filter(t => !t.done).sort(byDay), done = found.filter(t => t.done).sort((a, b) => (b.done_at || '').localeCompare(a.done_at || ''));
     box.replaceChildren();
     const ideas = words.length && plan ? plan.items.filter(i => words.every(w => plainText(i.title + ' ' + i.note).includes(w))) : [];
-    if (!words.length) box.append(h('div', { class: 'empty' }, 'Ochiq ishlar, arxiv va kontentdan qidiradi.'));
+    if (!words.length) box.append(h('div', { class: 'empty' }, plan ? 'Ochiq ishlar, arxiv va kontentdan qidiradi.' : 'Ochiq ishlar va arxivdan qidiradi.'));
     else if (!found.length && !ideas.length) box.append(h('div', { class: 'empty' }, '«' + searchText.trim() + '» bo‘yicha hech narsa topilmadi.'));
     if (ideas.length) box.append(h('h2', null, 'Kontent · ' + ideas.length), h('div', { class: 'card' }, ideas.slice(0, 50).map(i => contentRow(i, true))));
     if (open.length) box.append(h('h2', null, 'Ochiq · ' + open.length), listCard(open, true));

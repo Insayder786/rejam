@@ -94,7 +94,7 @@ def ask(system, prompt, schema, thinking=None, limits=SLOW, audio=None):
                            if not part.get('thought'))
             return json.loads(text)
         except (KeyError, IndexError, TypeError, ValueError):
-            log.warning('AI: javobni o‘qib bo‘lmadi: %.300s', payload)
+            log.warning('AI: %s javobini o‘qib bo‘lmadi', model)  # Matni yozilmaydi: ichida odamlarning ishlari bor.
             return None
     return None
 
